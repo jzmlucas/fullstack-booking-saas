@@ -51,7 +51,7 @@ for (const destination of ["123456789-987654321@g.us", "5511999999999@s.whatsapp
 
 const route = fs.readFileSync(new URL("../app/api/whatsapp/webhook/route.ts", import.meta.url), "utf8");
 const groupGuard = route.indexOf('if(event==="MESSAGES_UPSERT"&&isNonIndividualMessageKey(key))');
-const tenantLookup = route.indexOf("SELECT id,slug FROM tenants WHERE whatsapp_instance_name=$1");
+const tenantLookup = route.indexOf("FROM tenants WHERE whatsapp_instance_name=$1");
 assert.ok(groupGuard >= 0 && groupGuard < tenantLookup, "group/non-user guard runs before any tenant lookup");
 assert.match(route, /isNonIndividualMessageKey\(key\)/, "group participant metadata is rejected even if an alternate user JID is present");
 assert.match(route, /ON CONFLICT\(tenant_id,provider_message_id\)/, "inbound events are claimed idempotently");

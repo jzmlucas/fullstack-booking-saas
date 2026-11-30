@@ -17,7 +17,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
             {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True,
+             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
              "welcome_message": "Olá", "handoff_message": "Encaminhado"},
             {"pending_action": None, "status": "bot", "offered_slots": {
                 "serviceId": service_id, "created_at": datetime.now(timezone.utc).isoformat(),
@@ -53,7 +53,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
             {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True,
+             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
              "welcome_message": "Olá", "handoff_message": "Encaminhado"},
             None,
         ]
@@ -84,7 +84,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
             {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True,
+             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
              "welcome_message": "Olá", "handoff_message": "Encaminhado"},
             None,
         ]
@@ -114,7 +114,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
             {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True,
+             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
              "welcome_message": "Olá", "handoff_message": "Encaminhado"}, None]
         fake_pool.fetch.return_value = []
         model = MagicMock()
@@ -149,7 +149,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
             {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True,
+             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
              "welcome_message": "Olá", "handoff_message": "Encaminhado"},
             {"pending_action": None, "status": "bot", "offered_slots": {
                 "appointmentId": appointment_id, "serviceId": service_id,
@@ -183,7 +183,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
             {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True,
+             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
              "welcome_message": "Olá", "handoff_message": "Encaminhado"},
             None,
         ]
@@ -250,7 +250,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
             {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True,
+             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
              "welcome_message": "Olá", "handoff_message": "Encaminhado"},
             {"pending_action": None, "status": "bot", "offered_slots": {
                 "serviceId": str(uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
@@ -347,7 +347,7 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         fake_pool.fetchrow.side_effect = [{
             "assistant_name": "Atendente", "conversation_style": "acolhedor",
             "audience_notes": "", "average_ticket": None,
-            "establishment_name": "Salão Exemplo", "enabled": True,
+            "establishment_name": "Salão Exemplo", "enabled": True, "is_demo": False,
             "welcome_message": "Olá", "handoff_message": "Vou encaminhar",
         }, None]
         fake_pool.fetch.return_value = []
