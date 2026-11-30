@@ -16,7 +16,8 @@ const Schema = z.object({
   averageTicket: z.coerce.number().int().min(0).max(1000000).nullable(),
   welcomeMessage: z.string().trim().min(1).max(500),
   handoffMessage: z.string().trim().min(1).max(500),
-  memoryRetentionDays: z.coerce.number().int().min(1).max(180),
+  // Accept the previous client field during rollout; retention is fixed server-side.
+  memoryRetentionDays: z.coerce.number().int().min(1).max(180).optional(),
 }).strict();
 const ResumeSchema = z.object({ contact: z.string().trim().regex(/^\+?[0-9 ()-]{10,20}$/) }).strict();
 
@@ -38,9 +39,9 @@ export async function GET(request: NextRequest) {
   const knowledgeStatus = !settings?.enabled ? "disabled"
     : settings.knowledge_synced_at && new Date(settings.knowledge_synced_at).getTime() >= new Date(settings.updated_at).getTime()
       ? "ready" : "pending";
-  return NextResponse.json({ knowledgeStatus, settings: settings || {
+  return NextResponse.json({ knowledgeStatus, settings: settings ? { ...settings, memory_retention_days: 7 } : {
     enabled: false, assistant_name: "Atendente", conversation_style: "acolhedor", audience_notes: "", average_ticket: null,
-    welcome_message: "Olá! Como posso ajudar com seu atendimento?", handoff_message: "Vou encaminhar você para o atendimento do estabelecimento.", memory_retention_days: 30,
+    welcome_message: "Olá! Como posso ajudar com seu atendimento?", handoff_message: "Vou encaminhar você para o atendimento do estabelecimento.", memory_retention_days: 7,
   } });
 }
 
@@ -69,7 +70,7 @@ export async function PUT(request: NextRequest) {
       ON CONFLICT(tenant_id) DO UPDATE SET enabled=EXCLUDED.enabled,assistant_name=EXCLUDED.assistant_name,
         conversation_style=EXCLUDED.conversation_style,audience_notes=EXCLUDED.audience_notes,average_ticket=EXCLUDED.average_ticket,
         welcome_message=EXCLUDED.welcome_message,handoff_message=EXCLUDED.handoff_message,memory_retention_days=EXCLUDED.memory_retention_days,updated_at=NOW()`,
-      [result.auth.user.tenantId,d.enabled,d.assistantName,d.conversationStyle,d.audienceNotes,d.averageTicket,d.welcomeMessage,d.handoffMessage,d.memoryRetentionDays]);
+      [result.auth.user.tenantId,d.enabled,d.assistantName,d.conversationStyle,d.audienceNotes,d.averageTicket,d.welcomeMessage,d.handoffMessage,7]);
     if (d.enabled) await pool!.query(`UPDATE chatbot_settings SET knowledge_synced_at=NOW(),knowledge_attempted_at=NOW() WHERE tenant_id=$1`, [result.auth.user.tenantId]);
     return NextResponse.json({ success: true, message: d.enabled ? "Atendente ativado e pronto para responder." : "Configurações do atendente salvas.", knowledgeStatus: d.enabled ? "ready" : "disabled" });
   } catch (error) {

@@ -101,12 +101,8 @@ export async function cleanupWhatsAppInboundEvents() {
 
 export async function maintainChatbotMemory() {
   if (!pool) return;
-  await pool.query(`DELETE FROM chatbot_messages m USING chatbot_conversations c,chatbot_settings s
-    WHERE m.tenant_id=c.tenant_id AND m.conversation_id=c.id AND s.tenant_id=c.tenant_id
-      AND c.tenant_id=m.tenant_id
-      AND c.last_interaction_at<NOW()-(s.memory_retention_days * INTERVAL '1 day')`);
-  await pool.query(`DELETE FROM chatbot_conversations c USING chatbot_settings s
-    WHERE c.tenant_id=s.tenant_id AND c.last_interaction_at<NOW()-(s.memory_retention_days * INTERVAL '1 day')`);
+  await pool.query(`DELETE FROM chatbot_messages WHERE created_at<NOW()-INTERVAL '7 days'`);
+  await pool.query(`DELETE FROM chatbot_conversations WHERE last_interaction_at<NOW()-INTERVAL '7 days'`);
 }
 
 export async function syncChatbotKnowledgeBatch() {

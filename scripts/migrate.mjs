@@ -84,18 +84,15 @@ async function runMigrations() {
         'preserve o banco e siga o plano de transição em docs/ci-cd.md.'
       );
     }
-    if (appliedRows.length > 1) {
-      throw new Error(
-        'Banco com migrations históricas. Não execute o baseline v1.0.0 sobre dados existentes; ' +
-        'siga o plano de transição em docs/ci-cd.md.'
-      );
-    }
-
     // 3. Scan migrations folder
     const files = fs
       .readdirSync(MIGRATIONS_DIR)
       .filter((f) => f.endsWith('.sql'))
       .sort();
+    const unknownApplied = appliedRows.filter((row) => !files.includes(row.name));
+    if (unknownApplied.length > 0) {
+      throw new Error('Banco com migrations fora do baseline v1.0.0. Preserve o banco e siga docs/ci-cd.md.');
+    }
 
     console.log(`Encontradas ${files.length} migrações no diretório db/migrations/`);
 

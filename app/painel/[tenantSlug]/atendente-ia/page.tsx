@@ -14,12 +14,11 @@ type Settings = {
   average_ticket: number | null;
   welcome_message: string;
   handoff_message: string;
-  memory_retention_days: number;
 };
 
 const defaults: Settings = {
   enabled: false, assistant_name: "Atendente", conversation_style: "acolhedor", audience_notes: "", average_ticket: null,
-  welcome_message: "Olá! Como posso ajudar com seu atendimento?", handoff_message: "Vou encaminhar você para o atendimento do estabelecimento.", memory_retention_days: 30,
+  welcome_message: "Olá! Como posso ajudar com seu atendimento?", handoff_message: "Vou encaminhar você para o atendimento do estabelecimento.",
 };
 
 export default function AtendenteIAPage() {
@@ -63,7 +62,6 @@ export default function AtendenteIAPage() {
           enabled: settings.enabled, assistantName: settings.assistant_name, conversationStyle: settings.conversation_style,
           audienceNotes: settings.audience_notes, averageTicket: settings.average_ticket,
           welcomeMessage: settings.welcome_message, handoffMessage: settings.handoff_message,
-          memoryRetentionDays: settings.memory_retention_days,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -117,13 +115,13 @@ export default function AtendenteIAPage() {
       <label className="space-y-1 text-sm font-medium">Nome do atendente<input className="w-full rounded-lg border border-slate-300 px-3 py-2" value={settings.assistant_name} maxLength={80} onChange={(event) => update("assistant_name", event.target.value)} /></label>
       <label className="space-y-1 text-sm font-medium">Estilo de conversa<select className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" value={settings.conversation_style} onChange={(event) => update("conversation_style", event.target.value as Settings["conversation_style"])}><option value="acolhedor">Acolhedor</option><option value="direto">Direto</option><option value="formal">Formal</option></select></label>
       <label className="space-y-1 text-sm font-medium">Ticket médio aproximado (R$)<input className="w-full rounded-lg border border-slate-300 px-3 py-2" type="number" min="0" max="1000000" value={settings.average_ticket ?? ""} onChange={(event) => update("average_ticket", event.target.value === "" ? null : Number(event.target.value))} /></label>
-      <label className="space-y-1 text-sm font-medium">Retenção da memória (dias)<input className="w-full rounded-lg border border-slate-300 px-3 py-2" type="number" min="1" max="180" value={settings.memory_retention_days} onChange={(event) => update("memory_retention_days", Number(event.target.value))} /></label>
+      <p className="text-sm text-slate-600">Memória da conversa: sete dias por número de telefone.</p>
       <label className="space-y-1 text-sm font-medium sm:col-span-2">Público e forma de atendimento<textarea className="w-full rounded-lg border border-slate-300 px-3 py-2" rows={3} maxLength={500} value={settings.audience_notes} onChange={(event) => update("audience_notes", event.target.value)} placeholder="Ex.: atendimento acolhedor para clientes que preferem explicações objetivas." /></label>
       <label className="space-y-1 text-sm font-medium sm:col-span-2">Mensagem inicial<textarea className="w-full rounded-lg border border-slate-300 px-3 py-2" rows={2} maxLength={500} value={settings.welcome_message} onChange={(event) => update("welcome_message", event.target.value)} /></label>
       <label className="space-y-1 text-sm font-medium sm:col-span-2">Mensagem para encaminhamento humano<textarea className="w-full rounded-lg border border-slate-300 px-3 py-2" rows={2} maxLength={500} value={settings.handoff_message} onChange={(event) => update("handoff_message", event.target.value)} /></label>
     </section>
     <aside className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
-      <p>O atendente usa nome, serviços, preços, profissionais, expediente, endereço e políticas já cadastrados. A memória mantém até 12 trocas recentes e é apagada após o prazo configurado. Ela não autentica clientes nem autoriza alterações em agendamentos.</p>
+      <p>O atendente consulta nome, serviços, preços, profissionais, expediente, endereço e políticas cadastrados. As mensagens ficam armazenadas por até sete dias por número de telefone; até 12 trocas recentes entram no contexto de cada resposta. A memória não autentica clientes nem autoriza alterações em agendamentos.</p>
       {settings.enabled && <p className="mt-2" role="status">Base de conhecimento: {knowledgeStatus === "ready" ? "sincronizada" : "sincronização pendente; atualize a página em instantes para conferir"}.</p>}
     </aside>
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

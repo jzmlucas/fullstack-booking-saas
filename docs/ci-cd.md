@@ -4,7 +4,7 @@ O workflow `.github/workflows/quality.yml` roda em pull requests e pushes para `
 
 O chatbot usa `ai-service/uv.lock` no CI e no Docker para instalar as mesmas versões de dependências.
 
-A versão 1.0.0 inicia bancos novos com a migration única `db/migrations/001_initial_schema.sql`. O arquivo `schema.sql` contém o mesmo SQL. O executor confere o checksum e recusa bancos com histórico anterior, inclusive quando a migration 001 antiga já foi aplicada. Não marque o novo baseline como aplicado em um banco antigo sem comprovar equivalência integral do schema e dos dados.
+A versão 1.0.0 inicia bancos novos com o baseline `db/migrations/001_initial_schema.sql` e aplica as migrations posteriores em ordem, incluindo `002_chatbot_seven_day_memory.sql`. O arquivo `schema.sql` contém o SQL do baseline, antes das migrations posteriores. O executor confere o checksum de cada migration aplicada e recusa bancos com histórico anterior ou arquivos aplicados ausentes. Não marque o novo baseline como aplicado em um banco antigo sem comprovar equivalência integral do schema e dos dados.
 
 **Transição de bancos existentes:** antes de promover esta versão, identifique as migrations registradas em `_schema_migrations`, faça backup e teste a restauração em ambiente isolado. Conclua as migrations antigas pendentes com a versão anterior do código, inclusive a normalização de `billing_cycle`, e compare o schema resultante ao baseline v1. A substituição do histórico de migrations exige um procedimento de reconciliação específico para esse banco. Não execute o baseline sobre tabelas existentes nem apague o histórico do banco para contornar o bloqueio. Sem essa reconciliação, a implantação desta versão sobre um banco existente permanece bloqueada.
 

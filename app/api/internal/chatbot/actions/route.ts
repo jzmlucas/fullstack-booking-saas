@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
   if (action.action === "appointments") {
     const customer = await findCustomerPhone(action.tenantId, action.contact);
     if (!customer) return NextResponse.json({ appointments: [], identityMatched: false });
-    const result = await pool.query(`SELECT a.id,a.start_at,a.end_at,a.service_name,a.status,p.name AS professional_name
+    const result = await pool.query(`SELECT a.id,a.service_id,a.professional_id,a.start_at,a.end_at,a.service_name,a.status,p.name AS professional_name
       FROM appointments a JOIN professionals p ON p.tenant_id=a.tenant_id AND p.id=a.professional_id
       WHERE a.tenant_id=$1 AND a.customer_id=$2 AND a.status='confirmed' AND a.start_at>NOW()
       ORDER BY a.start_at LIMIT 20`, [action.tenantId, customer.id]);
@@ -85,6 +85,13 @@ export async function POST(request: NextRequest) {
   const appointment = await pool.query(`SELECT a.cancel_token FROM appointments a WHERE a.tenant_id=$1 AND a.id=$2 AND a.customer_id=$3 AND a.status='confirmed' AND a.start_at>NOW() LIMIT 1`, [action.tenantId, action.appointmentId, customer.id]);
   const token = appointment.rows[0]?.cancel_token;
   if (!token) return NextResponse.json({ error: "APPOINTMENT_NOT_FOUND" }, { status: 404 });
+  const policy = await pool.query(`SELECT allow_customer_cancellation,allow_customer_reschedule FROM tenant_settings WHERE tenant_id=$1`, [action.tenantId]);
+  if (action.action === "cancel" && policy.rows[0]?.allow_customer_cancellation !== true) {
+    return NextResponse.json({ error: "CANCELLATION_DISABLED" }, { status: 403 });
+  }
+  if (action.action === "reschedule" && policy.rows[0]?.allow_customer_reschedule !== true) {
+    return NextResponse.json({ error: "RESCHEDULE_DISABLED" }, { status: 403 });
+  }
   if (action.action === "cancel") {
     const result = await BookingEngine.cancelAppointment(action.tenantId, token, "Solicitado pelo cliente via atendente WhatsApp");
     return result.success ? NextResponse.json({ success: true, message: "Agendamento cancelado." }) : NextResponse.json({ error: result.errorMessage || "CANCELLATION_FAILED", code: result.errorCode }, { status: 409 });
