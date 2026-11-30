@@ -4,6 +4,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { getBaselineColumns } from './migration-baseline-columns.mjs';
+import { normalizeLegacyBillingCycle } from './normalize-legacy-billing-cycle.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,7 +77,7 @@ async function runMigrations() {
     `);
 
     // 2. Read existing applied migrations
-    const { rows: appliedRows } = await client.query('SELECT name, checksum FROM _schema_migrations ORDER BY id ASC');
+    const { rows: appliedRows } = await client.query('SELECT name, checksum, applied_at FROM _schema_migrations ORDER BY id ASC');
     const appliedMap = new Map(appliedRows.map((r) => [r.name, r.checksum]));
     const baselineName = '001_initial_schema.sql';
     // 3. Scan migrations folder
@@ -110,6 +111,7 @@ async function runMigrations() {
     if (needsLegacyReconciliation) {
       await client.query('BEGIN');
       try {
+        await normalizeLegacyBillingCycle(client);
         await assertLegacySchemaEquivalent(client);
         await client.query(`CREATE TABLE IF NOT EXISTS _schema_migrations_legacy (
           name VARCHAR(255) PRIMARY KEY,
