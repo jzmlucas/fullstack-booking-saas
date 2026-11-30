@@ -89,13 +89,21 @@ async function runMigrations() {
       const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf-8');
       return [...sql.matchAll(/^-- Source: (\d{3}_[a-z0-9_]+\.sql)$/gm)].map((match) => match[1]);
     }));
-    const knownHistoricalNames = new Set([...legacyMigrationNames, '001_initial_schema.sql']);
-    const unknownApplied = appliedRows.filter((row) => !files.includes(row.name) && !knownHistoricalNames.has(row.name));
+    // These applied migrations were folded into the v1.0.0 baseline. Keep
+    // their ledger rows intact and never replay them.
+    const foldedHistoricalNames = new Set([
+      '002_seed_initial_data.sql',
+      '010_seed_demo_fixed.sql',
+      '046_club_member_portal.sql',
+    ]);
+    const unknownApplied = appliedRows.filter((row) => !files.includes(row.name)
+      && !legacyMigrationNames.has(row.name) && !foldedHistoricalNames.has(row.name));
     if (unknownApplied.length > 0) {
       throw new Error(`Histórico contém migrations sem equivalente neste release: ${unknownApplied.map((row) => row.name).join(', ')}`);
     }
     const baselineRow = appliedRows.find((row) => row.name === baselineName);
-    const legacyRows = appliedRows.filter((row) => legacyMigrationNames.has(row.name)
+    const legacyRows = appliedRows.filter((row) => !files.includes(row.name)
+      || legacyMigrationNames.has(row.name) || foldedHistoricalNames.has(row.name)
       || (row.name === baselineName && row.checksum !== baselineChecksum));
     if (legacyRows.length > 0 && (!baselineRow || baselineRow.checksum !== baselineChecksum)) {
       await client.query('BEGIN');
