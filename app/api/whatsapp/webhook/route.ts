@@ -126,8 +126,8 @@ export async function POST(request:NextRequest){
    remote=mapping.rows[0]?.phone||null;
   }
   await pool.query(`INSERT INTO whatsapp_messages(tenant_id,direction,message_type,recipient,content,provider_message_id,status,metadata)
-    SELECT $1,$2::varchar,'TEXT',$3,$4,$5,'RECEIVED',$6
-     WHERE NOT EXISTS (SELECT 1 FROM whatsapp_messages WHERE tenant_id=$1 AND provider_message_id=$5 AND direction=$2::varchar)`,
+    SELECT $1,$2::varchar,'TEXT',$3,$4,$5::varchar,'RECEIVED',$6
+     WHERE NOT EXISTS (SELECT 1 FROM whatsapp_messages WHERE tenant_id=$1 AND provider_message_id=$5::varchar AND direction=$2::varchar)`,
     [tenant.id,fromMe?"OUT":"IN",remote,text||null,messageId,JSON.stringify({event:"MESSAGES_UPSERT",messageId,fromMe})]);
   if (fromMe && remote && text) {
     const automated = await pool.query(`SELECT 1 FROM whatsapp_messages WHERE tenant_id=$1 AND direction='OUT'

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { inboundWhatsAppText, individualLidFromMessageKey, individualPhoneFromJid, individualPhoneFromMessageKey, isNonIndividualMessageKey, normalizeIndividualDestination, quotedWhatsAppMessageId, reminderResponseOption } from "../lib/whatsapp-policy.ts";
 
+const webhookRoute = fs.readFileSync(new URL("../app/api/whatsapp/webhook/route.ts", import.meta.url), "utf8");
+assert.match(webhookRoute, /SELECT \$1,\$2::varchar,'TEXT',\$3,\$4,\$5::varchar,'RECEIVED',\$6\s+WHERE NOT EXISTS \(SELECT 1 FROM whatsapp_messages WHERE tenant_id=\$1 AND provider_message_id=\$5::varchar/, "inbound provider ID must have one PostgreSQL type in insert and dedupe lookup");
+
 assert.equal(individualPhoneFromJid("5511999999999@s.whatsapp.net"), "5511999999999");
 assert.equal(individualPhoneFromJid("5511999999999:4@s.whatsapp.net"), "5511999999999");
 for (const jid of ["123456789-987654321@g.us", "status@broadcast", "5511999999999@broadcast", "newsletter-123@newsletter", "5511999999999@lid", "5511999999999", null, {}]) {
