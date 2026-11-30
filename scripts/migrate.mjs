@@ -85,31 +85,36 @@ async function runMigrations() {
       .sort();
     const baselineChecksum = crypto.createHash('sha256')
       .update(fs.readFileSync(path.join(MIGRATIONS_DIR, baselineName), 'utf-8')).digest('hex');
-    if (appliedMap.has(baselineName) && appliedMap.get(baselineName) !== baselineChecksum) {
-      throw new Error('Checksum divergente do baseline 001; nenhuma migration foi aplicada.');
-    }
     const legacyMigrationNames = new Set(files.flatMap((file) => {
       const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf-8');
       return [...sql.matchAll(/^-- Source: (\d{3}_[a-z0-9_]+\.sql)$/gm)].map((match) => match[1]);
     }));
-    const unknownApplied = appliedRows.filter((row) => !files.includes(row.name) && !legacyMigrationNames.has(row.name));
+    const knownHistoricalNames = new Set([...legacyMigrationNames, '001_initial_schema.sql']);
+    const unknownApplied = appliedRows.filter((row) => !files.includes(row.name) && !knownHistoricalNames.has(row.name));
     if (unknownApplied.length > 0) {
       throw new Error(`Histórico contém migrations sem equivalente neste release: ${unknownApplied.map((row) => row.name).join(', ')}`);
     }
-    const legacyRows = appliedRows.filter((row) => legacyMigrationNames.has(row.name));
     const baselineRow = appliedRows.find((row) => row.name === baselineName);
-    if (legacyRows.length > 0 && !baselineRow) {
+    const legacyRows = appliedRows.filter((row) => legacyMigrationNames.has(row.name)
+      || (row.name === baselineName && row.checksum !== baselineChecksum));
+    if (legacyRows.length > 0 && (!baselineRow || baselineRow.checksum !== baselineChecksum)) {
       await client.query('BEGIN');
       try {
         await assertLegacySchemaEquivalent(client);
-        await client.query('INSERT INTO _schema_migrations (name, checksum) VALUES ($1, $2)', [baselineName, baselineChecksum]);
+        if (!baselineRow) {
+          await client.query('INSERT INTO _schema_migrations (name, checksum) VALUES ($1, $2)', [baselineName, baselineChecksum]);
+        } else {
+          console.log('  [OK] Entrada do baseline legado preservada; integridade estrutural validada.');
+        }
         await client.query('COMMIT');
         appliedMap.set(baselineName, baselineChecksum);
-        console.log(`  [OK] Histórico legado validado; baseline ${baselineName} registrado sem reaplicação.`);
+        if (!baselineRow) console.log(`  [OK] Histórico legado validado; baseline ${baselineName} registrado sem reaplicação.`);
       } catch (error) {
         await client.query('ROLLBACK');
         throw error;
       }
+    } else if (baselineRow && baselineRow.checksum !== baselineChecksum) {
+      throw new Error('Checksum do baseline diverge e não há histórico legado reconhecido; nenhuma migration foi aplicada.');
     }
 
     console.log(`Encontradas ${files.length} migrações no diretório db/migrations/`);
