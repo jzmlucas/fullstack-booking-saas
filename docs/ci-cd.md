@@ -1,0 +1,17 @@
+# CI/CD e imagens Docker
+
+O workflow `.github/workflows/quality.yml` roda em pull requests e pushes para `main`. Ele verifica dependências, segredos, lint, tipos, suítes de domínio, migrações em PostgreSQL 16 com `pgvector`, concorrência, fluxo de cobrança com provedor simulado, testes de navegador, chatbot Python e build das imagens `app`, `worker` e `chatbot-ai`.
+
+O chatbot usa `ai-service/uv.lock` no CI e no Docker para instalar as mesmas versões de dependências.
+
+A versão 1.0.0 inicia bancos novos com a migration única `db/migrations/001_initial_schema.sql`. O arquivo `schema.sql` contém o mesmo SQL. O executor confere o checksum e recusa bancos com histórico anterior, inclusive quando a migration 001 antiga já foi aplicada. Não marque o novo baseline como aplicado em um banco antigo sem comprovar equivalência integral do schema e dos dados.
+
+**Transição de bancos existentes:** antes de promover esta versão, identifique as migrations registradas em `_schema_migrations`, faça backup e teste a restauração em ambiente isolado. Conclua as migrations antigas pendentes com a versão anterior do código, inclusive a normalização de `billing_cycle`, e compare o schema resultante ao baseline v1. A substituição do histórico de migrations exige um procedimento de reconciliação específico para esse banco. Não execute o baseline sobre tabelas existentes nem apague o histórico do banco para contornar o bloqueio. Sem essa reconciliação, a implantação desta versão sobre um banco existente permanece bloqueada.
+
+Todos os gates devem passar antes da publicação. Em `main`, o workflow publica as três imagens no GHCR com a tag do SHA do commit e a tag `main`. Configure em **Settings → Secrets and variables → Actions → Variables** a variável de repositório `NEXT_PUBLIC_APP_URL` com a URL pública real em HTTPS. Ela é incorporada ao build do app. O Turnstile recebe `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` apenas no ambiente de execução; a imagem publicada não contém chave genérica ou de teste. O servidor entrega a chave pública ao navegador nos fluxos que a utilizam. A validação de produção exige ambas as chaves reais antes de iniciar a aplicação.
+
+O `GITHUB_TOKEN` precisa de permissão para publicar pacotes. Configure a proteção de `main` exigindo os seis jobs de gate. Nenhuma credencial de banco, sessão, cobrança ou mensagem deve entrar no build.
+
+O `docker-compose.production.yml` aceita `FOLHAAGENDA_APP_IMAGE`, `FOLHAAGENDA_WORKER_IMAGE` e `FOLHAAGENDA_CHATBOT_IMAGE`. Para promover uma versão, configure as três imagens com o **mesmo SHA aprovado**, autentique o host no GHCR, faça backup verificável do banco, confira compatibilidade das migrações e execute `docker compose -f docker-compose.production.yml pull app worker chatbot-ai` seguido de `docker compose -f docker-compose.production.yml up -d --no-build`. Use o arquivo de variáveis de produção do ambiente sem publicá-lo. O app valida as variáveis e aplica migrações ao iniciar; acompanhe `/api/health`, os healthchecks e os logs. Para reverter código, volte às tags SHA anteriores. Uma migração com mudança de dados exige o plano de restauração próprio.
+
+A publicação no GHCR é entrega contínua; não dispara deploy. O repositório não comprova um endpoint de deploy do EasyPanel, então a promoção na VPS deve ser configurada e aprovada no ambiente. O build de Docker e a execução no GitHub Actions ainda precisam ser observados após o push deste workflow.

@@ -1,0 +1,44 @@
+{
+  "base": [
+    "security:scan-secrets",
+    "lint",
+    "test:security",
+    "test:web-security",
+    "test:adversarial",
+    "test:rate-limit",
+    "test:landing-artwork",
+    "test:plan-branding",
+    "test:slug-customization",
+    "test:tenant-settings",
+    "test:booking-sql"
+  ],
+  "billing": [
+    "test:billing",
+    "test:billing-flow",
+    "test:billing-access",
+    "test:mercadopago"
+  ],
+  "clubes": [
+    "test:club-cancellation-policy",
+    "test:club-merchant-crypto",
+    "test:club-payment-rules",
+    "test:clubes-integridade"
+  ],
+  "whatsapp": [
+    "test:whatsapp-automations"
+  ],
+  "database": [
+    "test:db-safety",
+    "test:database-integrity",
+    "test:booking",
+    "test:concurrency",
+    "test:accounts"
+  ],
+  "build": [
+    "typecheck",
+    "build"
+  ],
+  "e2e": [
+    "test:e2e"
+  ]
+}

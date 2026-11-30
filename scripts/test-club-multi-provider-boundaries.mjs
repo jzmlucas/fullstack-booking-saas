@@ -1,0 +1,13 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const read=p=>readFileSync(new URL(`../${p}`,import.meta.url),'utf8');
+const mp=read('lib/club-mercadopago-client.ts');
+const preference=read('app/api/painel/clubes/provedor/route.ts');
+const checkout=read('lib/club-checkout.ts');
+assert.match(mp,/tenant_id=\$1/);
+assert.doesNotMatch(mp,/ASAAS_API_KEY|ASAAS_WEBHOOK_TOKEN/);
+assert.match(mp,/grant_type:'refresh_token'/);
+assert.match(preference,/mercadopago/);
+assert.match(preference,/CLUB_MP_CHECKOUT_ENABLED/);
+assert.match(checkout,/merchantAsaasFetch/);
+console.log('PASS: MP credentials are tenant scoped; explicit MP checkout gate and Asaas checkout are preserved');

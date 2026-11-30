@@ -1,0 +1,333 @@
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+
+    env_file:
+      - .env.local
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres-init:/docker-entrypoint-initdb.d:ro
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+    networks:
+      - internal
+
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:6379:6379"
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+
+    volumes:
+      - redisdata:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+    networks:
+      - internal
+
+
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+    networks:
+      - internal
+
+
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.7
+    restart: unless-stopped
+
+    env_file:
+      - .env.local
+
+    environment:
+      TZ: America/Sao_Paulo
+
+      SERVER_URL: http://evolution:8080
+
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB}?schema=evolution
+      DATABASE_CONNECTION_CLIENT_NAME: evolution_v2
+
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?Set EVOLUTION_API_KEY}
+
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_LABELS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: evolution_v2
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+
+      CACHE_LOCAL_ENABLED: "false"
+
+      DEL_INSTANCE: "false"
+      QRCODE_LIMIT: "30"
+
+      CONFIG_SESSION_PHONE_CLIENT: FolhaAgenda
+      CONFIG_SESSION_PHONE_NAME: Chrome
+
+      LANGUAGE: pt-BR
+
+    volumes:
+      - evolution_instances:/evolution/instances
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    networks:
+      - internal
+
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app-dev
+
+    restart: unless-stopped
+
+    env_file:
+      - .env.local
+
+    environment:
+      NODE_ENV: development
+
+      TRUST_PROXY_HEADERS: "false"
+
+      APP_VERSION: 1.0.0-dev
+
+      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB}?sslmode=disable
+
+      REDIS_URL: redis://redis:6379/0
+
+      EVOLUTION_API_URL: http://evolution:8080
+
+      EVOLUTION_WEBHOOK_URL: http://app:3000/api/whatsapp/webhook
+
+      MAILPIT_API_URL: http://mailpit:8025
+
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_SIMPLE_MODEL: ${GEMINI_SIMPLE_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_FULL_MODEL: ${GEMINI_FULL_MODEL:-gemini-3.8-flash}
+      AI_ANALYSIS_ENABLED: ${AI_ANALYSIS_ENABLED:-false}
+      AI_ANALYSIS_PURCHASES_ENABLED: ${AI_ANALYSIS_PURCHASES_ENABLED:-false}
+      AI_ANALYSIS_LOCAL_PREVIEW: "true"
+      CHATBOT_AI_URL: http://chatbot-ai:8000
+      CHATBOT_INTERNAL_TOKEN: ${CHATBOT_INTERNAL_TOKEN:-}
+
+    # Mantém o catálogo de ícones sincronizado com os arquivos do workspace,
+    # inclusive quando o app roda em uma imagem Docker já construída.
+    volumes:
+      - ./public/icons/corporate:/app/public/icons/corporate:ro
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+
+      mailpit:
+        condition: service_started
+
+      evolution:
+        condition: service_started
+      chatbot-ai:
+        condition: service_healthy
+
+    command:
+      - sh
+      - -c
+      - npm run db:migrate && npm run dev -- --hostname 0.0.0.0
+
+    networks:
+      - internal
+
+
+  chatbot-ai:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    # Loopback-only for npm run dev; other Compose services use chatbot-ai:8000.
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB}
+      CHATBOT_INTERNAL_TOKEN: ${CHATBOT_INTERNAL_TOKEN:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      CHATBOT_GEMINI_MODEL: ${CHATBOT_GEMINI_MODEL:-gemini-2.5-flash}
+      CHATBOT_EMBEDDING_MODEL: ${CHATBOT_EMBEDDING_MODEL:-gemini-embedding-001}
+      CHATBOT_EMBEDDING_DIMENSIONS: "768"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3); assert r.status == 200"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: worker
+
+    restart: unless-stopped
+
+    env_file:
+      - .env.local
+
+    environment:
+      NODE_ENV: development
+
+      TRUST_PROXY_HEADERS: "false"
+
+      APP_VERSION: 1.0.0-dev
+
+      DATABASE_URL: postgresql://${POSTGRES_USER:?Set POSTGRES_USER}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB}?sslmode=disable
+
+      REDIS_URL: redis://redis:6379/0
+
+      EVOLUTION_API_URL: http://evolution:8080
+
+      EVOLUTION_WEBHOOK_URL: http://app:3000/api/whatsapp/webhook
+
+      CHATBOT_AI_URL: http://chatbot-ai:8000
+      CHATBOT_INTERNAL_TOKEN: ${CHATBOT_INTERNAL_TOKEN:-}
+
+      MAILPIT_API_URL: http://mailpit:8025
+
+    depends_on:
+      app:
+        condition: service_healthy
+
+      postgres:
+        condition: service_healthy
+
+      redis:
+        condition: service_healthy
+
+      mailpit:
+        condition: service_started
+
+      evolution:
+        condition: service_started
+
+    command:
+      - sh
+      - -c
+      - npm run worker
+
+    networks:
+      - internal
+
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:?Set POSTGRES_DB}
+
+    volumes:
+      - backups:/backups
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    entrypoint:
+      - /bin/sh
+      - -c
+
+    command:
+      - >-
+        while true; do
+        pg_dump -Fc > /backups/folhaagenda-$$(date +%Y-%m-%d-%H%M).dump;
+        find /backups -type f -mtime +14 -delete;
+        sleep 86400;
+        done
+
+    networks:
+      - internal
+
+
+networks:
+  internal:
+    driver: bridge
+
+
+volumes:
+  pgdata:
+  redisdata:
+  evolution_instances:
+  backups:

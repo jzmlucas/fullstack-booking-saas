@@ -1,0 +1,41 @@
+# Backup manual e separado do stack principal.
+# Pré-requis: o stack de produção deve estar ativo e a network
+# "folhaagenda_internal" existir.
+# Uso:
+#   docker compose -f docker-compose.backup.yml run --rm backup
+services:
+  backup:
+    image: postgres:16-alpine
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-folhaagenda}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-folhaagenda}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        set -eu;
+        umask 077;
+        attempt=0;
+        until pg_isready -h "$$PGHOST" -p "$${PGPORT:-5432}" -U "$$PGUSER" -d "$$PGDATABASE" >/dev/null 2>&1; do
+          attempt=$$((attempt+1));
+          if [ "$$attempt" -ge 30 ]; then echo "PostgreSQL não ficou acessível para o backup"; exit 1; fi;
+          sleep 2;
+        done;
+        stamp=$$(date -u +%Y%m%dT%H%M%SZ);
+        file=/backups/folhaagenda-$$stamp.dump;
+        pg_dump -Fc --no-owner --no-privileges -f $$file;
+        pg_restore --list $$file >/dev/null;
+        sha256sum $$file > $$file.sha256;
+        chmod 600 $$file $$file.sha256;
+        echo "Backup criado e validado em $$file";
+    networks:
+      - internal
+
+networks:
+  internal:
+    external: true
+    name: folhaagenda_internal

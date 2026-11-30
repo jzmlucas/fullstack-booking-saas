@@ -1,0 +1,10 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const sync=readFileSync('lib/club-payment-sync.ts','utf8');
+const webhook=readFileSync('app/api/webhooks/clubes/mercadopago/route.ts','utf8');
+assert.match(sync,/provider === 'asaas'/);
+assert.match(sync,/provider === 'asaas'.*\^\[0-9\]/s);
+assert.match(webhook,/Payment verification failed/);
+assert.match(webhook,/Invalid payment ID/);
+assert.match(webhook,/verifyClubMpSignature/);
+console.log('MP payment identity safety checks passed');

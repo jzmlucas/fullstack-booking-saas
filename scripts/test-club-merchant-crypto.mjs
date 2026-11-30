@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { encryptMerchantSecret,decryptMerchantSecret,safeSecretEqual } from '../lib/club-merchant-asaas.ts';
+process.env.CLUB_ASAAS_ENCRYPTION_KEY=randomBytes(32).toString('hex');
+const encrypted=encryptMerchantSecret('$aact_hmlg_example');
+assert.notEqual(encrypted,'$aact_hmlg_example');
+assert.equal(decryptMerchantSecret(encrypted),'$aact_hmlg_example');
+assert.equal(safeSecretEqual('abc','abc'),true);
+assert.equal(safeSecretEqual('abc','abd'),false);
+assert.throws(()=>decryptMerchantSecret(encrypted.slice(0,-3)+'aaa'));
+console.log('club merchant crypto: PASS');

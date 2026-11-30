@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "total_personas": 100,
+  "allocation": [
+    {"segment": "potential_buyer", "count": 15},
+    {"segment": "solo_professional", "count": 12},
+    {"segment": "small_team_owner", "count": 12},
+    {"segment": "technology_resistant", "count": 12},
+    {"segment": "competitor_customer", "count": 12},
+    {"segment": "price_sensitive", "count": 10},
+    {"segment": "whatsapp_dependent", "count": 8},
+    {"segment": "growth_seeking", "count": 7},
+    {"segment": "churn_risk", "count": 7},
+    {"segment": "multi_unit_operator", "count": 5}
+  ],
+  "dimensions": {
+    "business_types": ["manicure", "barbearia", "salao", "nail_studio", "estetica"],
+    "regions": ["Sudeste", "Sul", "Nordeste", "Centro-Oeste", "Norte"],
+    "digital_comfort": ["baixo", "medio", "alto"],
+    "booking_methods": ["WhatsApp manual", "papel", "planilha", "concorrente", "agenda online"],
+    "team_sizes": [1, 2, 3, 5, 8, 15]
+  },
+  "seed": 731204
+}

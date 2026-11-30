@@ -1,0 +1,17 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const read = (p) => readFileSync(p, 'utf8');
+const checkout = read('lib/club-checkout.ts');
+const route = read('app/api/clubes/portal/assinar/route.ts');
+const mp = read('lib/club-mercadopago-client.ts');
+const prefs = read('app/api/painel/clubes/provedor/route.ts');
+const saas = read('app/api/webhooks/asaas/route.ts');
+assert.match(checkout, /merchantAsaasFetch/, 'Current club checkout must be reviewed before MP launch');
+assert.doesNotMatch(mp, /ASAAS_API_KEY|ASAAS_BASE_URL/, 'Merchant MP client must never use SaaS Asaas credentials');
+assert.match(mp, /club_merchant_mercadopago_accounts/, 'MP must use merchant-scoped credentials');
+assert.match(mp, /tenant_id=\$1/, 'MP credential lookup must be tenant scoped');
+assert.match(prefs, /CLUB_MP_CHECKOUT_ENABLED/, 'MP must remain explicitly feature-gated');
+assert.match(prefs, /provider==='mercadopago'/, 'MP selection must be explicitly guarded');
+assert.match(saas, /processAsaasWebhook/, 'SaaS webhook must route to SaaS processor');
+assert.match(route, /createClubMercadoPagoCheckout/, 'Customer checkout must dispatch to merchant MP only when selected');
+console.log('PASS: financial boundaries and explicit Mercado Pago gate preserved.');

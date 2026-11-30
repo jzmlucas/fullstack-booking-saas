@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const client = readFileSync(new URL('../lib/club-mercadopago-client.ts', import.meta.url), 'utf8');
+const checkout = readFileSync(new URL('../lib/club-checkout.ts', import.meta.url), 'utf8');
+const preference = readFileSync(new URL('../app/api/painel/clubes/provedor/route.ts', import.meta.url), 'utf8');
+assert.match(client, /method!=='GET' && !idempotencyKey/);
+assert.match(client, /X-Idempotency-Key/);
+assert.match(client, /club_merchant_mercadopago_accounts WHERE tenant_id=\$1/);
+assert.doesNotMatch(client, /ASAAS_API_KEY/);
+assert.match(checkout, /merchantAsaasFetch/);
+assert.match(preference, /CLUB_MP_CHECKOUT_ENABLED/);
+console.log('OK: MP writes require idempotency keys, merchant tokens are tenant-scoped and checkout is explicitly gated');

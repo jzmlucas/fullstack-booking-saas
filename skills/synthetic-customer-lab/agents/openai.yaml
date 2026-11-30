@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synthetic Customer Lab"
+  short_description: "Avalie produto, mercado e hipóteses com evidências e personas sintéticas claramente rotuladas."
+  default_prompt: "Use $synthetic-customer-lab para avaliar viabilidade comercial do SaaS sem confundir simulações com evidência de clientes reais."

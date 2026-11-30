@@ -1,0 +1,1336 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Comfortaa";
+  src: url("/fonts/comfortaa/Comfortaa-Regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Comfortaa";
+  src: url("/fonts/comfortaa/Comfortaa-Medium.otf") format("opentype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Comfortaa";
+  src: url("/fonts/comfortaa/Comfortaa-SemiBold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Comfortaa";
+  src: url("/fonts/comfortaa/Comfortaa-Bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --background: #FFFFFF;
+  --foreground: #181A20;
+  --font-sans: "Comfortaa", "Trebuchet MS", sans-serif;
+
+  /* ==========================================================================
+     FOLHAAGENDA — BRAND
+     ========================================================================== */
+
+  --brand: #0DB88D;
+  --brand-dark: #087F66;
+  --brand-soft: #E8F8F3;
+
+  --surface-background: var(--background);
+  --surface-card: #FFFFFF;
+  --border: #E5E7EB;
+  --border-default: var(--border);
+  --text-primary: var(--foreground);
+
+  /* Compatibility tokens for existing components. */
+  --brand-mint: var(--brand);
+  --brand-ink: var(--brand-dark);
+  --canvas: var(--background);
+  --ink: var(--foreground);
+  --muted: #6B7280;
+  --disabled: #9CA3AF;
+  --line: var(--border);
+
+  --success: #22C55E;
+  --success-dark: var(--brand-dark);
+  --success-soft: var(--brand-soft);
+
+  --warning: #F59E0B;
+  --warning-dark: var(--warning);
+  --warning-soft: #fffbeb;
+
+  --danger: #EF4444;
+  --info: var(--brand);
+
+  --shadow-brand:
+    0 6px 16px rgb(13 184 141 / 20%);
+
+  --shadow-brand-lg:
+    0 14px 30px rgb(13 184 141 / 24%);
+
+  /* ==========================================================================
+     TENANT THEME
+     ========================================================================== */
+
+  --primary-color: var(--brand);
+  --primary-hover: var(--brand-dark);
+  --primary-text: var(--foreground);
+  --primary-rgb: 13, 184, 141;
+
+  /* ========================================================================
+     FOLHAAGENDA — OPERATE SYSTEM
+     The panel is a working calendar first: quiet surfaces, clear rhythm,
+     and green reserved for actions, selection, and healthy state.
+     ======================================================================== */
+  --panel-ground: #f7faf9;
+  --panel-surface: #ffffff;
+  --panel-surface-muted: #f1f6f4;
+  --panel-line: #dce8e3;
+  --panel-line-strong: #c5d9d1;
+  --panel-text: #18221f;
+  --panel-text-muted: #60716b;
+  --panel-focus: #087f66;
+  --panel-radius: 0.75rem;
+  --panel-shadow: 0 8px 28px rgb(21 66 52 / 8%);
+}
+
+
+/* ==========================================================================
+   RESET / BASE
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+
+  overflow-x: hidden;
+
+  color: var(--ink);
+  background: var(--canvas);
+
+  font-family: var(--font-sans);
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* FolhaAgenda visual system: soft forms, rounded type and the corporate art palette. */
+.marketing-site {
+  font-family: var(--font-sans);
+}
+
+.marketing-site :is(h1, h2, h3) {
+  font-family: "Comfortaa", "Trebuchet MS", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+
+.marketing-site .hm-hero {
+  background-color: var(--background);
+  background-image: radial-gradient(circle at 1px 1px, rgb(8 127 102 / 8%) 1px, transparent 1.5px);
+  background-size: 34px 34px;
+}
+
+.marketing-site .hm-hero::after {
+  position: absolute;
+  z-index: 1;
+  top: 8%;
+  right: 3%;
+  width: min(54vw, 740px);
+  height: 82%;
+  border-radius: 53% 47% 61% 39% / 42% 61% 39% 58%;
+  background: var(--brand-soft);
+  content: "";
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .marketing-site .hm-hero::after {
+    top: auto;
+    right: -12%;
+    bottom: 2%;
+    width: 108%;
+    height: 45%;
+  }
+}
+
+.marketing-site .hm-hero-leaf,
+.marketing-site .hm-hero-ring,
+.marketing-site .hm-hero-glow,
+.marketing-site .hm-hero-product::before,
+.marketing-site .hm-hero-product::after {
+  display: none;
+}
+
+.marketing-site .hm-hero-product-image {
+  filter: drop-shadow(0 16px 22px rgb(32 33 39 / 12%));
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.marketing-site header {
+  background-color: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+
+.marketing-site header.landing-header-top {
+  background-color: rgb(255 255 255 / 96%);
+  border-bottom-color: var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.marketing-site header.landing-header-scrolled {
+  background-color: rgb(255 255 255 / 76%);
+  border-bottom-color: rgb(15 23 42 / 9%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+/* FolhaAgenda public-site visual language. Palette and type stay tied to the app tokens. */
+.marketing-site header.public-site-nav {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.marketing-site .landing-section {
+  scroll-margin-top: 6rem;
+}
+
+.marketing-site .landing-heading {
+  max-width: 17ch;
+  color: var(--ink);
+  font-size: clamp(1.9rem, 4.5vw, 3.45rem);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.marketing-site .landing-heading-light {
+  color: white;
+}
+
+.marketing-site .landing-lead {
+  color: var(--muted);
+  font-size: .93rem;
+  line-height: 1.85;
+}
+
+.marketing-site .landing-feature-card {
+  min-width: 0;
+  min-height: 230px;
+  border: 1px solid var(--line);
+  border-radius: 1.35rem;
+  background: linear-gradient(150deg, #fff, #fbfdfc);
+  padding: 1.1rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.marketing-site .landing-feature-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--brand-dark) 35%, var(--line));
+  box-shadow: 0 20px 46px -38px color-mix(in srgb, var(--brand-dark) 44%, transparent);
+}
+
+/* ========================================================================
+   CROSS-SURFACE PRODUCT LANGUAGE
+   ========================================================================== */
+
+.marketing-site,
+.account-shell,
+.club-portal,
+.public-booking {
+  --surface-radius: 0.75rem;
+  --surface-radius-lg: 1rem;
+  --surface-shadow: 0 10px 28px rgb(21 66 52 / 7%);
+}
+
+/* Shared FolhaAgenda system for public, account, booking and club surfaces. */
+.marketing-site,
+.account-shell,
+.club-portal,
+.public-booking {
+  color: var(--panel-text);
+  font-family: var(--font-sans);
+  --surface-ground: var(--panel-ground);
+  --surface-card: var(--panel-surface);
+  --surface-line: var(--panel-line);
+  --surface-muted-text: var(--panel-text-muted);
+  --surface-focus: var(--panel-focus);
+}
+
+.marketing-site :is(h1, h2, h3),
+.account-shell :is(h1, h2, h3),
+.club-portal :is(h1, h2, h3),
+.public-booking :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  letter-spacing: -0.04em;
+}
+
+.marketing-site :is(.text-muted, .text-disabled),
+.account-shell :is(.text-muted, .text-disabled),
+.club-portal :is(.text-muted, .text-disabled),
+.public-booking :is(.text-muted, .text-disabled) {
+  color: var(--surface-muted-text);
+}
+
+.marketing-site :is(input, select, textarea),
+.account-shell :is(input, select, textarea),
+.club-portal :is(input, select, textarea),
+.public-booking :is(input, select, textarea) {
+  border-color: var(--panel-line-strong);
+}
+
+.marketing-site :is(.rounded-2xl, .rounded-3xl),
+.account-shell :is(.rounded-2xl, .rounded-3xl),
+.club-portal :is(.rounded-2xl, .rounded-3xl),
+.public-booking :is(.rounded-2xl, .rounded-3xl) {
+  border-radius: var(--surface-radius-lg);
+}
+
+.marketing-site :is(a, button, input, select, textarea):focus-visible,
+.account-shell :is(a, button, input, select, textarea):focus-visible,
+.club-portal :is(a, button, input, select, textarea):focus-visible,
+.public-booking :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand-dark);
+  outline-offset: 3px;
+}
+
+.marketing-site :is(button, a),
+.account-shell :is(button, a),
+.club-portal :is(button, a),
+.public-booking :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.public-booking {
+  background: var(--panel-ground);
+}
+
+.public-booking > div:first-child {
+  border-color: var(--panel-line);
+}
+
+.public-booking main :is(.bg-white, .bg-canvas) {
+  border-color: var(--panel-line);
+}
+
+.public-booking main > .grid > :is(div, section),
+.public-booking main #booking-service-section {
+  border-color: var(--panel-line);
+}
+
+.public-booking :is(input, select, textarea) {
+  border-color: var(--panel-line-strong);
+}
+
+.public-booking [aria-current="step"] {
+  color: var(--brand-dark);
+}
+
+.account-shell header,
+.club-portal header {
+  border-color: var(--panel-line);
+  box-shadow: 0 4px 18px rgb(21 66 52 / 4%);
+}
+
+.account-shell main,
+.club-portal main {
+  --tw-shadow-color: rgb(21 66 52 / 7%);
+}
+
+.marketing-site .landing-feature-card {
+  min-height: 0;
+  border-radius: var(--surface-radius-lg);
+  box-shadow: none;
+}
+
+.marketing-site .landing-feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--surface-shadow);
+}
+
+.marketing-site :is(.uppercase, [class*="tracking-[.12em]"], [class*="tracking-[.14em]"]) {
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 767px) {
+  .public-booking main {
+    padding-bottom: 7rem;
+  }
+
+  .public-booking main > section,
+  .public-booking main #booking-service-section {
+    border-radius: var(--surface-radius);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-site *,
+  .account-shell *,
+  .club-portal *,
+  .public-booking * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.marketing-site .landing-feature-icon {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: .95rem;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.marketing-site .landing-feature-icon-solid {
+  background: var(--brand-dark);
+  color: white;
+}
+
+.marketing-site .landing-text-link {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: .5rem;
+  color: var(--brand-dark);
+  font-size: .8rem;
+  font-weight: 800;
+  transition: gap 160ms ease, color 160ms ease;
+}
+
+.marketing-site .landing-text-link:hover {
+  gap: .75rem;
+  color: var(--ink);
+}
+
+.marketing-site .landing-text-link-light {
+  color: white;
+}
+
+.marketing-site .landing-text-link-light:hover {
+  color: var(--brand-soft);
+}
+
+.marketing-site .landing-hero-orbit {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 50%;
+}
+
+.marketing-site .landing-hero-orbit-one {
+  top: -27rem;
+  right: -13rem;
+  width: 62rem;
+  height: 62rem;
+}
+
+.marketing-site .landing-hero-orbit-two {
+  top: -22rem;
+  right: -8rem;
+  width: 52rem;
+  height: 52rem;
+}
+
+.marketing-site .landing-cta-orbit {
+  position: absolute;
+  pointer-events: none;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 50%;
+}
+
+.marketing-site .landing-cta-orbit-one {
+  top: -21rem;
+  right: -7rem;
+  width: 42rem;
+  height: 42rem;
+}
+
+.marketing-site .landing-cta-orbit-two {
+  top: -16rem;
+  right: -2rem;
+  width: 32rem;
+  height: 32rem;
+}
+
+.marketing-site .landing-steps-grid::before {
+  position: absolute;
+  top: 1.5rem;
+  right: 17%;
+  left: 17%;
+  display: none;
+  border-top: 1px dashed color-mix(in srgb, var(--brand-dark) 38%, transparent);
+  content: "";
+}
+
+.marketing-site .landing-steps-grid > li {
+  z-index: 1;
+}
+
+@media (min-width: 768px) {
+  .marketing-site .landing-steps-grid::before {
+    display: block;
+  }
+}
+
+@media (max-width: 420px) {
+  .marketing-site .landing-feature-card {
+    min-height: auto;
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marketing-site .landing-feature-card,
+  .marketing-site .landing-text-link {
+    transition: none;
+  }
+
+  .marketing-site .landing-feature-card:hover {
+    transform: none;
+  }
+}
+
+.marketing-site .bg-grid-pattern { display: none; }
+
+.marketing-site .rounded-2xl { border-radius: 1.25rem; }
+.marketing-site .rounded-3xl { border-radius: 1.75rem; }
+.marketing-site :is(.rounded-\[2rem\], .rounded-\[2\.25rem\], .rounded-\[2\.5rem\]) { border-radius: 2rem; }
+
+.how-it-works-video-frame { aspect-ratio: 16 / 9; }
+
+@media (max-width: 767px) {
+  .how-it-works-video-frame {
+    width: min(100%, 360px);
+    aspect-ratio: 9 / 16;
+  }
+}
+
+.marketing-site :is(a, button) {
+  transition-duration: 160ms;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:is(a, button, input, select, textarea, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 3px;
+}
+
+:is(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  :is(a, button, input, select, textarea, summary, [role="button"]):focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Corporate Art usa transparência: preserve todo o desenho dentro do espaço disponível. */
+img[src^="/icons/corporate/"],
+img[src*="/icons/corporate/"] {
+  object-fit: contain !important;
+}
+
+/* Painel: mesmo menu e superfícies em todas as rotas do estabelecimento. */
+.panel-shell {
+  background: var(--panel-ground);
+  color: var(--panel-text);
+}
+
+.panel-sidebar {
+  width: 256px;
+  border-right: 1px solid var(--panel-line);
+  background: var(--panel-surface);
+  box-shadow: 8px 0 24px rgb(21 66 52 / 3%);
+  transition: width 220ms ease;
+}
+
+.panel-content {
+  min-width: 0;
+}
+
+.panel-content main,
+.panel-content main > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.panel-shell .panel-nav-link[aria-current="page"] {
+  position: relative;
+  background: var(--panel-surface-muted);
+  color: var(--panel-focus);
+  font-weight: 700;
+}
+
+.panel-shell .panel-nav-link[aria-current="page"]::before {
+  position: absolute;
+  left: -0.75rem;
+  width: 3px;
+  height: 1.5rem;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand);
+  content: "";
+}
+
+.panel-shell .panel-nav-link:hover {
+  background: var(--panel-surface-muted);
+  color: var(--panel-focus);
+}
+
+.panel-shell .rounded-xl { border-radius: var(--panel-radius); }
+.panel-shell .rounded-2xl { border-radius: 1rem; }
+.panel-shell .rounded-3xl { border-radius: 1.25rem; }
+
+.panel-shell main :is(input, select, textarea):focus-visible,
+.panel-shell :is(a, button):focus-visible {
+  outline: 2px solid var(--panel-focus);
+  outline-offset: 3px;
+}
+
+.panel-shell main :is(.bg-white, .bg-canvas\/50) {
+  border-color: var(--panel-line);
+}
+
+.panel-shell .panel-topbar,
+.panel-shell [data-panel-header] {
+  border-color: var(--panel-line);
+  background: color-mix(in srgb, var(--panel-surface) 94%, var(--panel-ground));
+}
+
+.panel-shell main :is(input, select, textarea) {
+  border-color: var(--panel-line-strong);
+  background: var(--panel-surface);
+}
+
+.panel-shell main :is(input, select, textarea)::placeholder {
+  color: var(--panel-text-muted);
+}
+
+.panel-shell .panel-user-card,
+.panel-shell .panel-surface {
+  border-color: var(--panel-line);
+  box-shadow: var(--panel-shadow);
+}
+
+.panel-shell :is(.text-muted, .text-disabled) {
+  color: var(--panel-text-muted);
+}
+
+.bg-brand {
+  color: var(--primary-text) !important;
+}
+
+.bg-brand:hover:not(:disabled) {
+  background-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.18);
+}
+
+@media (min-width: 1024px) {
+  .panel-content { padding-left: 256px; transition: padding-left 220ms ease; }
+  .panel-shell--collapsed .panel-sidebar { width: 76px; }
+  .panel-shell--collapsed .panel-content { padding-left: 76px; }
+  .panel-shell--collapsed .panel-sidebar-label,
+  .panel-shell--collapsed .panel-sidebar-details { display: none; }
+  .panel-shell--collapsed .panel-sidebar > div:first-child { flex-direction: column; height: 104px; justify-content: center; gap: 2px; padding: 6px; }
+  .panel-shell--collapsed .panel-sidebar-toggle { height: 44px; width: 44px; }
+  .panel-shell--collapsed .panel-nav-link { justify-content: center; padding-left: 0; padding-right: 0; }
+  .panel-shell--collapsed .panel-user-card { flex-direction: column; padding: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-sidebar,
+  .panel-content {
+    transition: none;
+  }
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+
+/* ==========================================================================
+   SCROLLBAR
+   ========================================================================== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: #d1d5db;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+/* ==========================================================================
+   3D PERSPECTIVE & SCROLL UTILITIES
+   ========================================================================== */
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.perspective-1500 {
+  perspective: 1500px;
+}
+
+.transform-gpu {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* SaaS Grid background pattern */
+.bg-grid-pattern {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+}
+
+.bg-dot-pattern {
+  background-size: 24px 24px;
+  background-image: radial-gradient(circle, rgba(22, 163, 74, 0.12) 1.5px, transparent 1.5px);
+}
+
+/* Glassmorphic Cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.glass-card-dark {
+  background: rgba(18, 24, 30, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Glowing Border Effect */
+.glow-border {
+  position: relative;
+}
+
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.4), rgba(22, 163, 74, 0.05), rgba(6, 95, 70, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+
+/* ==========================================================================
+   DYNAMIC THEME HELPERS
+   ========================================================================== */
+
+.bg-theme-primary {
+  background-color: var(--primary-color) !important;
+}
+
+.bg-theme-primary-hover:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+.text-theme-primary {
+  color: var(--primary-color) !important;
+}
+
+.text-theme-contrast {
+  color: var(--primary-text) !important;
+}
+
+.border-theme-primary {
+  border-color: var(--primary-color) !important;
+}
+
+.border-theme-primary-subtle {
+  border-color: rgba(var(--primary-rgb), 0.25) !important;
+}
+
+.bg-theme-primary-subtle {
+  background-color: rgba(var(--primary-rgb), 0.12) !important;
+}
+
+.shadow-theme-primary {
+  box-shadow:
+    0 10px 25px -5px rgba(var(--primary-rgb), 0.25) !important;
+}
+
+
+/* ==========================================================================
+   SCROLL REVEAL UTILITIES
+   ========================================================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: transform, opacity;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   ACCESSIBILITY / REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+  .landing-float,
+  .landing-float-slow,
+  .landing-pulse-cta,
+  .landing-gradient-bg,
+  .landing-shimmer-btn::after,
+  .landing-badge-track,
+  .landing-ticker-track > * {
+    animation: none !important;
+  }
+  .landing-card-lift:hover {
+    transform: none !important;
+    box-shadow: inherit;
+  }
+}
+
+
+/* ==========================================================================
+   MOBILE HELPERS
+   ========================================================================== */
+
+img, video, iframe, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+
+/* ==========================================================================
+   FOLHAAGENDA — HERO
+   ========================================================================== */
+
+.hm-hero {
+  position: relative;
+  min-height: 680px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #ffffff;
+}
+
+.hm-hero-inner {
+  position: relative;
+  width: min(
+    calc(100% - 48px),
+    1440px
+  );
+  min-height: 680px;
+  margin: 0 auto;
+  padding-top: 68px;
+  padding-bottom: 48px;
+}
+
+.hm-hero-copy {
+  position: relative;
+  z-index: 30;
+  width: min(100%, 610px);
+  padding-top: 24px;
+  max-width: 610px;
+}
+
+.hm-hero-copy h1 {
+  max-width: 600px;
+}
+
+.hm-hero-product {
+  position: absolute;
+  left: 45%;
+  top: 14px;
+  width: min(56vw, 780px);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hm-hero-product::before {
+  content: "";
+  position: absolute;
+  z-index: -3;
+  top: 4%;
+  left: 7%;
+  width: 88%;
+  height: 76%;
+  border-radius: 58% 42% 48% 52% / 45% 55% 45% 55%;
+  background: radial-gradient(
+    ellipse at 48% 42%,
+    rgb(13 184 141 / 27%) 0%,
+    rgb(55 214 175 / 20%) 27%,
+    rgb(83 225 191 / 13%) 48%,
+    rgb(13 184 141 / 7%) 64%,
+    transparent 80%
+  );
+  filter: blur(55px);
+  transform: rotate(-5deg);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.hm-hero-product::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: 25%;
+  left: -1%;
+  width: 54%;
+  height: 55%;
+  border-radius: 70% 30% 62% 38% / 45% 55% 45% 55%;
+  background: linear-gradient(
+    135deg,
+    rgb(13 184 141 / 23%) 0%,
+    rgb(72 222 183 / 17%) 38%,
+    rgb(125 239 212 / 9%) 62%,
+    transparent 82%
+  );
+  filter: blur(38px);
+  transform: rotate(19deg);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hm-hero-product-image {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  filter: drop-shadow(0 24px 32px rgb(15 23 42 / 7%)) drop-shadow(0 5px 14px rgb(13 184 141 / 5%));
+  -webkit-mask-image: radial-gradient(ellipse 98% 88% at 50% 50%, #000 75%, transparent 100%);
+  mask-image: radial-gradient(ellipse 98% 88% at 50% 50%, #000 75%, transparent 100%);
+}
+
+.hm-hero-product-shadow {
+  position: absolute;
+  z-index: -1;
+  left: 18%;
+  right: 5%;
+  bottom: 7%;
+  width: 77%;
+  height: 55px;
+  border-radius: 50%;
+  background: rgb(15 23 42 / 9%);
+  filter: blur(42px);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.hm-hero-leaf {
+  position: absolute;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.hm-hero-leaf-back {
+  top: 38px;
+  right: -95px;
+  width: 760px;
+  height: 410px;
+  border-radius: 62% 38% 58% 42% / 44% 48% 52% 56%;
+  background: radial-gradient(
+    ellipse at 40% 36%,
+    rgb(112 237 208 / 32%) 0%,
+    rgb(47 208 166 / 21%) 38%,
+    rgb(13 184 141 / 9%) 61%,
+    transparent 78%
+  );
+  filter: blur(38px);
+  opacity: 0.72;
+  transform: rotate(7deg);
+}
+
+.hm-hero-leaf-front {
+  top: 385px;
+  right: 27%;
+  width: 310px;
+  height: 155px;
+  border-radius: 76% 24% 69% 31% / 52% 47% 53% 48%;
+  background: linear-gradient(
+    135deg,
+    rgb(13 184 141 / 25%),
+    rgb(75 222 180 / 12%) 58%,
+    transparent 76%
+  );
+  filter: blur(25px);
+  opacity: 0.65;
+  transform: rotate(36deg);
+}
+
+.hm-hero-ring {
+  position: absolute;
+  z-index: 2;
+  top: 25px;
+  right: -115px;
+  width: 670px;
+  height: 510px;
+  border: 1.5px solid rgb(13 184 141 / 38%);
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-10deg);
+  pointer-events: none;
+  opacity: 0.85;
+  filter: blur(0.2px);
+}
+
+.hm-hero-glow {
+  position: absolute;
+  z-index: 0;
+  top: 80px;
+  right: 17%;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(13 184 141 / 9%) 0%,
+    rgb(13 184 141 / 5%) 42%,
+    transparent 72%
+  );
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+@media (min-width: 1440px) {
+  .hm-hero-inner {
+    width: min(calc(100% - 64px), 1440px);
+  }
+  .hm-hero-product {
+    left: 45%;
+    width: min(56vw, 780px);
+  }
+  .hm-hero-copy {
+    width: 610px;
+    max-width: 610px;
+  }
+}
+
+@media (max-width: 1439px) and (min-width: 1181px) {
+  .hm-hero-inner {
+    width: min(calc(100% - 40px), 1320px);
+  }
+  .hm-hero-copy {
+    width: 46%;
+    max-width: 590px;
+  }
+  .hm-hero-product {
+    left: 45%;
+    width: min(58vw, 740px);
+    top: 12px;
+  }
+  .hm-hero-leaf-back {
+    right: -140px;
+    width: 700px;
+  }
+  .hm-hero-ring {
+    right: -150px;
+  }
+}
+
+@media (max-width: 1180px) and (min-width: 901px) {
+  .hm-hero {
+    min-height: 650px;
+  }
+  .hm-hero-inner {
+    width: min(calc(100% - 36px), 1100px);
+    min-height: 650px;
+  }
+  .hm-hero-copy {
+    width: 47%;
+    max-width: 520px;
+  }
+  .hm-hero-product {
+    left: 46%;
+    width: min(62vw, 680px);
+    top: 25px;
+  }
+  .hm-hero-product::before {
+    filter: blur(48px);
+  }
+  .hm-hero-product::after {
+    filter: blur(32px);
+  }
+  .hm-hero-leaf-back {
+    right: -180px;
+    width: 620px;
+  }
+  .hm-hero-leaf-front {
+    right: 22%;
+  }
+  .hm-hero-ring {
+    right: -190px;
+    width: 580px;
+  }
+  .hm-hero-glow {
+    right: 8%;
+  }
+}
+
+@media (max-width: 900px) {
+  .hm-hero {
+    min-height: auto;
+    overflow: hidden;
+  }
+  .hm-hero-inner {
+    width: min(calc(100% - 32px), 720px);
+    min-height: auto;
+    padding-top: 42px;
+    padding-bottom: 38px;
+  }
+  .hm-hero-copy {
+    width: 100%;
+    max-width: 650px;
+    padding-top: 0;
+  }
+  .hm-hero-product {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(108%, 850px);
+    margin: 20px -4% 0 auto;
+  }
+  .hm-hero-product::before {
+    filter: blur(48px);
+  }
+  .hm-hero-product::after {
+    filter: blur(34px);
+  }
+  .hm-hero-leaf-back {
+    top: 420px;
+    right: -220px;
+  }
+  .hm-hero-leaf-front {
+    top: 650px;
+    right: 8%;
+  }
+  .hm-hero-ring {
+    top: 410px;
+    right: -230px;
+  }
+  .hm-hero-glow {
+    top: 450px;
+    right: 5%;
+  }
+}
+
+@media (max-width: 640px) {
+  .hm-hero-inner {
+    width: min(calc(100% - 28px), 560px);
+    padding-top: 30px;
+    padding-bottom: 28px;
+  }
+  .hm-hero-copy {
+    max-width: 100%;
+  }
+  .hm-hero-product {
+    width: 132%;
+    margin-top: 16px;
+    margin-right: -16%;
+  }
+  .hm-hero-product::before {
+    filter: blur(38px);
+  }
+  .hm-hero-product::after {
+    filter: blur(30px);
+  }
+  .hm-hero-product-shadow {
+    left: 20%;
+    width: 72%;
+    filter: blur(34px);
+  }
+  .hm-hero-leaf-back {
+    top: 490px;
+    right: -280px;
+    width: 650px;
+    height: 350px;
+  }
+  .hm-hero-leaf-front {
+    top: 720px;
+    right: -30px;
+    width: 240px;
+  }
+  .hm-hero-ring {
+    top: 480px;
+    right: -260px;
+    width: 560px;
+    height: 420px;
+  }
+  .hm-hero-glow {
+    top: 480px;
+    right: -80px;
+    width: 420px;
+    height: 420px;
+    filter: blur(75px);
+  }
+}
+
+/* Homepage hero uses the existing navbar offset without changing the navbar. */
+.marketing-site .fa-cinematic-hero {
+  --navbar-height: 68px;
+  --hero-top-shade: 0.72;
+  --hero-bottom-shade: 0.86;
+  --hero-image-position: center 48%;
+  --hero-content-width: 440px;
+}
+
+.marketing-site .fa-cinematic-hero h1 {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marketing-site .fa-cinematic-hero .fa-hero-enter {
+    animation: fa-hero-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .marketing-site .fa-cinematic-hero .fa-hero-enter-delay-1 { animation-delay: 100ms; }
+  .marketing-site .fa-cinematic-hero .fa-hero-enter-delay-2 { animation-delay: 200ms; }
+  .marketing-site .fa-cinematic-hero .fa-hero-enter-delay-3 { animation-delay: 300ms; }
+}
+
+@keyframes fa-hero-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Progressive enhancement: no scroll listeners, continuous motion only on desktop. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .fa-cinematic-hero {
+      view-timeline-name: --hero-exit;
+      view-timeline-axis: block;
+    }
+
+    .fa-cinematic-hero .fa-hero-backdrop {
+      inset: -6% 0;
+      animation: hero-depth linear both;
+      animation-timeline: --hero-exit;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes hero-depth {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(5%) scale(1.04); }
+}

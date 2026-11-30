@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const read = (file) => fs.readFileSync(file, "utf8");
+const migration = read("db/migrations/001_initial_schema.sql");
+const galleryApi = read("app/api/painel/branding/gallery/route.ts");
+const publicImage = read("app/api/public/[slug]/gallery/[id]/route.ts");
+const catalog = read("app/api/public/[slug]/catalog/route.ts");
+const page = read("components/features/booking/public-booking/PublicBookingClient.tsx");
+const serviceSelector = read("components/features/booking/service-selector/ServiceSelector.tsx");
+const settings = read("app/painel/[tenantSlug]/configuracoes/page.tsx");
+
+assert.match(migration, /size_bytes <= 100000/);
+assert.match(migration, /position BETWEEN 0 AND 5/);
+assert.match(galleryApi, /requireAuth\(request, \["owner"\]\)/);
+assert.match(galleryApi, /WHERE tenant_id=\$1 AND id=\$2/);
+assert.match(galleryApi, /MAX_IMAGES = 6/);
+assert.match(galleryApi, /occupiedPositions/);
+assert.doesNotMatch(galleryApi, /position\s*=\s*position\s*\+\s*100/);
+assert.match(galleryApi, /DELETE FROM tenant_gallery_images WHERE tenant_id=\$1 AND id=\$2/);
+assert.match(publicImage, /t\.slug=\$1 AND g\.id=\$2/);
+assert.match(publicImage, /SELECT g\.image_webp, g\.updated_at/);
+assert.match(catalog, /tenant_business_hours/);
+assert.match(catalog, /p\.status='published'/);
+assert.match(catalog, /tenant_gallery_images/);
+assert.match(catalog, /tenant_gallery_images WHERE tenant_id=\$1 ORDER BY position, id`, \[tenant\.id\]\)/);
+assert.match(page, /h-36 w-36/);
+assert.match(page, /Horario de funcionamento|Horário de funcionamento/);
+assert.match(page, /Carrossel de fotos/);
+assert.match(page, /Mostrar próximas fotos/);
+assert.match(page, /Toque para ampliar/);
+assert.match(page, /Foto anterior/);
+assert.match(serviceSelector, /Disponível em clube/);
+assert.match(settings, /canvas\.width = side;[\s\S]*canvas\.height = side/);
+assert.match(settings, /blob\.size <= 100_000/);
+assert.match(settings, /Até 6 fotos quadradas/);
+assert.match(settings, /\["Fotos", "galeria-publica"\]/);
+assert.match(settings, /id="galeria-publica"/);
+assert.match(settings, /Adicionar fotos/);
+assert.match(settings, /setGalleryImages\(\(current\) => \[\.\.\.current, data\.image\]\)[\s\S]*A foto foi salva, mas não abriu/);
+assert.match(settings, /onClick=\{\(\) => void removeGalleryImage\(image\.id\)\}/);
+
+console.log("PASS: catálogo público, fotos 1:1, limites de armazenamento e isolamento da galeria");

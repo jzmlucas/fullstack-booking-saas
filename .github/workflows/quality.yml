@@ -1,0 +1,324 @@
+name: Quality gates
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run security:scan-secrets
+      - name: Validate production configuration contract
+        run: npm run validate:production-env
+        env:
+          NODE_ENV: production
+          DATABASE_URL: postgresql://ci_user:ci-only-password@localhost:5432/folhaagenda_ci
+          SESSION_SECRET: ci-session-secret-that-is-at-least-32-bytes-long
+          NEXT_PUBLIC_APP_URL: https://folhaagenda.com.br
+          TRUST_PROXY_HEADERS: "true"
+          ASAAS_API_KEY: $aact_prod_ci_only_not_a_credential
+          ASAAS_BASE_URL: https://api.asaas.com/v3
+          ASAAS_WEBHOOK_TOKEN: ci-asaas-webhook-token
+          RESEND_API_KEY: re_ci_only
+          RESEND_FROM_EMAIL: "FolhaAgenda <agenda@folhaagenda.com.br>"
+          TURNSTILE_SECRET_KEY: ci-turnstile-secret
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ci-turnstile-site-key
+          APP_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+          CLUB_ASAAS_ENCRYPTION_KEY: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+          EVOLUTION_WEBHOOK_SECRET: ci-evolution-webhook-secret-at-least-32-bytes
+          EVOLUTION_API_KEY: ci-evolution-api-key
+          INTERNAL_CRON_SECRET: ci-internal-cron-secret-for-validation
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Run remaining domain suites
+        run: npm run test:full -- --no-build
+      - name: Build production application
+        run: npm run build
+      - name: Save test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-suite-reports
+          path: test-results/full-suite/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  postgres-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: folhaagenda_ci
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: folhaagenda_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U folhaagenda_ci -d folhaagenda_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_ci?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Apply database migrations on clean PostgreSQL
+        run: npm run db:migrate
+      - name: Validate booking constraints and schema
+        run: npm run test:database-integrity && npm run test:booking-sql
+  postgres-concurrency:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: folhaagenda_ci
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: folhaagenda_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U folhaagenda_ci -d folhaagenda_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      PGPASSWORD: ci_only_password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Create dedicated concurrency test database
+        run: createdb -h localhost -U folhaagenda_ci -p 5432 -O folhaagenda_ci folhaagenda_integration_test
+      - name: Apply migrations to isolated database
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_integration_test?sslmode=disable
+      - name: Provision isolated fixture
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/fixtures/concurrency.sql
+        env:
+          DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_integration_test?sslmode=disable
+      - name: Verify isolated fixture
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT t.slug, count(DISTINCT p.id) AS professionals, count(DISTINCT s.id) AS services FROM tenants t JOIN professionals p ON p.tenant_id=t.id AND p.is_active JOIN professional_services ps ON ps.tenant_id=t.id AND ps.professional_id=p.id JOIN services s ON s.id=ps.service_id AND s.tenant_id=t.id AND s.is_active WHERE t.slug='fixture-concurrency' AND t.subscription_status IN ('trialing','active') GROUP BY t.slug HAVING count(DISTINCT p.id)>0 AND count(DISTINCT s.id)>0"
+        env:
+          DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_integration_test?sslmode=disable
+      - name: Verify concurrent booking exclusion
+        run: npm run test:concurrency
+        env:
+          DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_integration_test?sslmode=disable
+      - name: Verify account lifecycle and establishment removal
+        run: npm run test:accounts
+        env:
+          DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_integration_test?sslmode=disable
+          SESSION_SECRET: ci-session-secret-that-is-at-least-32-bytes-long
+      - name: Verify billing flow against disposable PostgreSQL and simulated provider
+        run: npm run test:billing-flow
+        env:
+          DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_integration_test?sslmode=disable
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: folhaagenda_ci
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: folhaagenda_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U folhaagenda_ci -d folhaagenda_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgresql://folhaagenda_ci:ci_only_password@localhost:5432/folhaagenda_integration_test?sslmode=disable
+      SESSION_SECRET: ci-session-secret-that-is-at-least-32-bytes-long
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      APP_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      CLUB_ASAAS_ENCRYPTION_KEY: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+      EVOLUTION_API_KEY: ci-evolution-key
+      EVOLUTION_WEBHOOK_SECRET: ci-evolution-webhook-secret
+      INTERNAL_CRON_SECRET: ci-internal-cron-secret-for-tests-only
+      ASAAS_BASE_URL: https://api-sandbox.asaas.com/v3
+      ASAAS_API_KEY: $aact_hmlg_ci_only
+      ASAAS_WEBHOOK_TOKEN: ci-asaas-webhook-token
+      RESEND_API_KEY: re_ci_only
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ""
+      TURNSTILE_SECRET_KEY: ""
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Create dedicated E2E database
+        run: PGPASSWORD=ci_only_password createdb -h localhost -U folhaagenda_ci -p 5432 -O folhaagenda_ci folhaagenda_integration_test
+      - name: Apply migrations
+        run: npm run db:migrate
+      - name: Create isolated read-only E2E fixtures
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/fixtures/e2e.sql
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build application
+        run: npm run build
+      - name: Run browser smoke and contract tests
+        run: npm run test:e2e
+      - name: Save browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-diagnostics
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  chatbot-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://ci_only:ci_only@localhost:5432/ci_only
+      CHATBOT_INTERNAL_TOKEN: ci-chatbot-internal-token-at-least-32-bytes
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install uv==0.13.10
+          uv sync --frozen --no-dev --no-install-project
+      - name: Check Python syntax and chatbot boundaries
+        run: |
+          uv run python -m compileall -q app tests
+          uv run python -m unittest discover -s tests -v
+
+  docker-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: app
+            context: .
+            dockerfile: Dockerfile
+            target: app
+          - component: worker
+            context: .
+            dockerfile: Dockerfile
+            target: worker
+          - component: chatbot-ai
+            context: ai-service
+            dockerfile: ai-service/Dockerfile
+            target: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build ${{ matrix.component }} image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
+          push: false
+          build-args: |
+            NEXT_PUBLIC_APP_URL=https://ci.invalid
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+
+  publish-images:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [quality, postgres-integration, postgres-concurrency, e2e, chatbot-tests, docker-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: app
+            context: .
+            dockerfile: Dockerfile
+            target: app
+          - component: worker
+            context: .
+            dockerfile: Dockerfile
+            target: worker
+          - component: chatbot-ai
+            context: ai-service
+            dockerfile: ai-service/Dockerfile
+            target: ''
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate public build configuration
+        env:
+          APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+        run: |
+          case "$APP_URL" in https://*) ;; *) echo 'Configure NEXT_PUBLIC_APP_URL as an HTTPS repository variable'; exit 1;; esac
+          echo "IMAGE_NAMESPACE=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish ${{ matrix.component }} image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
+          push: true
+          tags: |
+            ghcr.io/${{ env.IMAGE_NAMESPACE }}/${{ matrix.component }}:${{ github.sha }}
+            ghcr.io/${{ env.IMAGE_NAMESPACE }}/${{ matrix.component }}:main
+          build-args: |
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}

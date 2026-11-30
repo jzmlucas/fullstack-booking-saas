@@ -1,0 +1,772 @@
+[
+  {
+    "file": "public/brand/folha.webp",
+    "source": "brand/folha.png",
+    "width": 1024,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/brand/icon-system-reference.webp",
+    "source": "brand/icon-system-reference.png",
+    "width": 1536,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/brand/logo-black.webp",
+    "source": "brand/logo-black.png",
+    "width": 2000,
+    "height": 520,
+    "alpha": false
+  },
+  {
+    "file": "public/brand/logo-dark.webp",
+    "source": "brand/logo-dark.png",
+    "width": 2000,
+    "height": 520,
+    "alpha": false
+  },
+  {
+    "file": "public/brand/logo-light.webp",
+    "source": "brand/logo-light.png",
+    "width": 2000,
+    "height": 520,
+    "alpha": false
+  },
+  {
+    "file": "public/brand/logo-white.webp",
+    "source": "brand/logo-white.png",
+    "width": 2000,
+    "height": 520,
+    "alpha": false
+  },
+  {
+    "file": "public/favicons/android-chrome-192x192.webp",
+    "source": "favicons/android-chrome-192x192.png",
+    "width": 192,
+    "height": 192,
+    "alpha": true
+  },
+  {
+    "file": "public/favicons/android-chrome-512x512.webp",
+    "source": "favicons/android-chrome-512x512.png",
+    "width": 512,
+    "height": 512,
+    "alpha": true
+  },
+  {
+    "file": "public/favicons/apple-touch-icon.webp",
+    "source": "favicons/apple-touch-icon.png",
+    "width": 180,
+    "height": 180,
+    "alpha": true
+  },
+  {
+    "file": "public/favicons/favicon-16x16.webp",
+    "source": "favicons/favicon-16x16.png",
+    "width": 16,
+    "height": 16,
+    "alpha": true
+  },
+  {
+    "file": "public/favicons/favicon-32x32.webp",
+    "source": "favicons/favicon-32x32.png",
+    "width": 32,
+    "height": 32,
+    "alpha": true
+  },
+  {
+    "file": "public/favicons/favicon-48x48.webp",
+    "source": "favicons/favicon-48x48.png",
+    "width": 48,
+    "height": 48,
+    "alpha": true
+  },
+  {
+    "file": "public/icons/corporate/avatar-01.webp",
+    "source": "icons/corporate/avatar-01.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-02.webp",
+    "source": "icons/corporate/avatar-02.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-03.webp",
+    "source": "icons/corporate/avatar-03.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-04.webp",
+    "source": "icons/corporate/avatar-04.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-05.webp",
+    "source": "icons/corporate/avatar-05.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-06.webp",
+    "source": "icons/corporate/avatar-06.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-07.webp",
+    "source": "icons/corporate/avatar-07.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-08.webp",
+    "source": "icons/corporate/avatar-08.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-09.webp",
+    "source": "icons/corporate/avatar-09.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-10.webp",
+    "source": "icons/corporate/avatar-10.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-11.webp",
+    "source": "icons/corporate/avatar-11.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-12.webp",
+    "source": "icons/corporate/avatar-12.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-13.webp",
+    "source": "icons/corporate/avatar-13.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-14.webp",
+    "source": "icons/corporate/avatar-14.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-15.webp",
+    "source": "icons/corporate/avatar-15.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-16.webp",
+    "source": "icons/corporate/avatar-16.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-17.webp",
+    "source": "icons/corporate/avatar-17.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-18.webp",
+    "source": "icons/corporate/avatar-18.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-19.webp",
+    "source": "icons/corporate/avatar-19.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/avatar-20.webp",
+    "source": "icons/corporate/avatar-20.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-academia.webp",
+    "source": "icons/corporate/estabelecimento-academia.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-automotivo.webp",
+    "source": "icons/corporate/estabelecimento-automotivo.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-barbearia.webp",
+    "source": "icons/corporate/estabelecimento-barbearia.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-cilios.webp",
+    "source": "icons/corporate/estabelecimento-cilios.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-clinica.webp",
+    "source": "icons/corporate/estabelecimento-clinica.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-depilacao.webp",
+    "source": "icons/corporate/estabelecimento-depilacao.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-estetica.webp",
+    "source": "icons/corporate/estabelecimento-estetica.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-fisioterapia.webp",
+    "source": "icons/corporate/estabelecimento-fisioterapia.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-gastronomia.webp",
+    "source": "icons/corporate/estabelecimento-gastronomia.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-loja.webp",
+    "source": "icons/corporate/estabelecimento-loja.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-manicure.webp",
+    "source": "icons/corporate/estabelecimento-manicure.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-massagem.webp",
+    "source": "icons/corporate/estabelecimento-massagem.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-natural.webp",
+    "source": "icons/corporate/estabelecimento-natural.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-odontologia.webp",
+    "source": "icons/corporate/estabelecimento-odontologia.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-outros.webp",
+    "source": "icons/corporate/estabelecimento-outros.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-petshop.webp",
+    "source": "icons/corporate/estabelecimento-petshop.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-podologia.webp",
+    "source": "icons/corporate/estabelecimento-podologia.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-salao.webp",
+    "source": "icons/corporate/estabelecimento-salao.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-saude.webp",
+    "source": "icons/corporate/estabelecimento-saude.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-spa.webp",
+    "source": "icons/corporate/estabelecimento-spa.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-tatuagem.webp",
+    "source": "icons/corporate/estabelecimento-tatuagem.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/estabelecimento-veterinaria.webp",
+    "source": "icons/corporate/estabelecimento-veterinaria.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-barbeiro-cacheado.webp",
+    "source": "icons/corporate/profissional-barbeiro-cacheado.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-barbeiro-oculos.webp",
+    "source": "icons/corporate/profissional-barbeiro-oculos.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-barbeiro.webp",
+    "source": "icons/corporate/profissional-barbeiro.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-cabeleireiro.webp",
+    "source": "icons/corporate/profissional-cabeleireiro.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-profissional-cabelo-longo.webp",
+    "source": "icons/corporate/profissional-profissional-cabelo-longo.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-profissional-cacheado.webp",
+    "source": "icons/corporate/profissional-profissional-cacheado.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-profissional-coque.webp",
+    "source": "icons/corporate/profissional-profissional-coque.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-profissional-curto.webp",
+    "source": "icons/corporate/profissional-profissional-curto.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-profissional-loiro.webp",
+    "source": "icons/corporate/profissional-profissional-loiro.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/profissional-profissional-ondas.webp",
+    "source": "icons/corporate/profissional-profissional-ondas.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-agenda.webp",
+    "source": "icons/corporate/variante-agenda.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-amigavel.webp",
+    "source": "icons/corporate/variante-amigavel.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-comercio.webp",
+    "source": "icons/corporate/variante-comercio.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-elegante.webp",
+    "source": "icons/corporate/variante-elegante.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-inverno.webp",
+    "source": "icons/corporate/variante-inverno.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-minimalista.webp",
+    "source": "icons/corporate/variante-minimalista.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-moderno.webp",
+    "source": "icons/corporate/variante-moderno.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-natal.webp",
+    "source": "icons/corporate/variante-natal.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-natural.webp",
+    "source": "icons/corporate/variante-natural.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-outono.webp",
+    "source": "icons/corporate/variante-outono.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-pontualidade.webp",
+    "source": "icons/corporate/variante-pontualidade.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-premium.webp",
+    "source": "icons/corporate/variante-premium.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-promocao.webp",
+    "source": "icons/corporate/variante-promocao.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/icons/corporate/variante-verao.webp",
+    "source": "icons/corporate/variante-verao.webp",
+    "width": 256,
+    "height": 256,
+    "alpha": false
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/equipe-clean.webp",
+    "source": "illustrations/clubes-negocios/equipe-clean.png",
+    "width": 1461,
+    "height": 1077,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/equipe.webp",
+    "source": "illustrations/clubes-negocios/equipe.png",
+    "width": 731,
+    "height": 539,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/equipe.webp",
+    "source": "illustrations/clubes-negocios/equipe.webp",
+    "width": 731,
+    "height": 539,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/gestao-clean.webp",
+    "source": "illustrations/clubes-negocios/gestao-clean.png",
+    "width": 1149,
+    "height": 1368,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/gestao.webp",
+    "source": "illustrations/clubes-negocios/gestao.png",
+    "width": 860,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/gestao.webp",
+    "source": "illustrations/clubes-negocios/gestao.webp",
+    "width": 860,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/operacao-clean.webp",
+    "source": "illustrations/clubes-negocios/operacao-clean.png",
+    "width": 1475,
+    "height": 1066,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/operacao.webp",
+    "source": "illustrations/clubes-negocios/operacao.png",
+    "width": 726,
+    "height": 525,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes-negocios/operacao.webp",
+    "source": "illustrations/clubes-negocios/operacao.webp",
+    "width": 726,
+    "height": 525,
+    "alpha": true
+  },
+  {
+    "file": "public/illustrations/clubes/hero-mulher.webp",
+    "source": "illustrations/clubes/hero-mulher.webp",
+    "width": 1312,
+    "height": 1199,
+    "alpha": true
+  },
+  {
+    "file": "public/images/01-crescimento-clube.webp",
+    "source": "images/01-crescimento-clube.webp",
+    "width": 860,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/images/02-gestao-de-assinaturas.webp",
+    "source": "images/02-gestao-de-assinaturas.webp",
+    "width": 726,
+    "height": 525,
+    "alpha": true
+  },
+  {
+    "file": "public/images/03-equipe-e-beneficios.webp",
+    "source": "images/03-equipe-e-beneficios.webp",
+    "width": 731,
+    "height": 539,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-402.webp",
+    "source": "images/folhaagenda-402.png",
+    "width": 1536,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-404.webp",
+    "source": "images/folhaagenda-404.png",
+    "width": 1536,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-500.webp",
+    "source": "images/folhaagenda-500.png",
+    "width": 1536,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-clubes.webp",
+    "source": "images/folhaagenda-clubes.png",
+    "width": 1536,
+    "height": 1024,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-hero-calendar.webp",
+    "source": "images/folhaagenda-hero-calendar.png",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-hero-calendar.webp",
+    "source": "images/folhaagenda-hero-calendar.webp",
+    "width": 1254,
+    "height": 1254,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-account.webp",
+    "source": "images/folhaagenda-login-account.png",
+    "width": 1254,
+    "height": 1254,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-corporate.webp",
+    "source": "images/folhaagenda-login-corporate.webp",
+    "width": 1800,
+    "height": 1350,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-entrepreneur.webp",
+    "source": "images/folhaagenda-login-entrepreneur.webp",
+    "width": 1219,
+    "height": 1290,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-login-hero-4k.webp",
+    "source": "images/folhaagenda-login-hero-4k.png",
+    "width": 3840,
+    "height": 2560,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-hero-old-4k.webp",
+    "source": "images/folhaagenda-login-hero-old-4k.png",
+    "width": 3840,
+    "height": 2560,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-illustration-old.webp",
+    "source": "images/folhaagenda-login-illustration-old.png",
+    "width": 1080,
+    "height": 877,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-illustration.webp",
+    "source": "images/folhaagenda-login-illustration.png",
+    "width": 1080,
+    "height": 877,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-illustration.webp",
+    "source": "images/folhaagenda-login-illustration.webp",
+    "width": 1400,
+    "height": 1749,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-login-scene.webp",
+    "source": "images/folhaagenda-login-scene.webp",
+    "width": 1200,
+    "height": 1233,
+    "alpha": false
+  },
+  {
+    "file": "public/images/folhaagenda-tempo.webp",
+    "source": "images/folhaagenda-tempo.png",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true
+  },
+  {
+    "file": "public/images/folhaagenda-tempo.webp",
+    "source": "images/folhaagenda-tempo.webp",
+    "width": 1254,
+    "height": 1254,
+    "alpha": false
+  },
+  {
+    "file": "public/images/hora-de-marcar-login-hero-4k.webp",
+    "source": "images/hora-de-marcar-login-hero-4k.png",
+    "width": 3840,
+    "height": 2560,
+    "alpha": false
+  },
+  {
+    "file": "public/images/hora-de-marcar-login-illustration.webp",
+    "source": "images/hora-de-marcar-login-illustration.png",
+    "width": 1080,
+    "height": 877,
+    "alpha": false
+  }
+]

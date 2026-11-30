@@ -1,0 +1,217 @@
+/* ==========================================================================
+   LANDING — ADVANCED SCROLL ANIMATIONS
+   Imported by globals.css for the marketing landing page.
+   ========================================================================== */
+
+/* --- Keyframes ----------------------------------------------------------- */
+
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes landing-float-slow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+@keyframes landing-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes landing-pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 184, 141, 0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(13, 184, 141, 0); }
+}
+
+@keyframes landing-gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes landing-scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes landing-slide-left {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes landing-slide-right {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes landing-blur-in {
+  from { opacity: 0; filter: blur(8px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes landing-bounce-subtle {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-4px); }
+  75% { transform: translateY(2px); }
+}
+
+@keyframes landing-count-up {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes landing-sticky-up {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes landing-badge-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes landing-hero-parallax {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(8%) scale(1.06); }
+}
+
+@keyframes landing-ticker {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* --- Utility Classes ----------------------------------------------------- */
+
+.landing-float { animation: landing-float 5s ease-in-out infinite; }
+.landing-float-slow { animation: landing-float-slow 7s ease-in-out infinite; }
+.landing-float-delay-1 { animation-delay: 0.5s; }
+.landing-float-delay-2 { animation-delay: 1s; }
+.landing-float-delay-3 { animation-delay: 1.5s; }
+
+.landing-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+.landing-shimmer-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.18) 50%, transparent 100%);
+  background-size: 200% auto;
+  animation: landing-shimmer 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.landing-pulse-cta { animation: landing-pulse-glow 2.5s ease-in-out infinite; }
+
+.landing-gradient-bg {
+  background-size: 200% 200%;
+  animation: landing-gradient-shift 8s ease infinite;
+}
+
+/* Stagger delays for children revealed together */
+.landing-stagger > *:nth-child(1) { --stagger-delay: 0ms; }
+.landing-stagger > *:nth-child(2) { --stagger-delay: 80ms; }
+.landing-stagger > *:nth-child(3) { --stagger-delay: 160ms; }
+.landing-stagger > *:nth-child(4) { --stagger-delay: 240ms; }
+.landing-stagger > *:nth-child(5) { --stagger-delay: 320ms; }
+.landing-stagger > *:nth-child(6) { --stagger-delay: 400ms; }
+
+/* Decorative glow circle */
+.landing-glow-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(13, 184, 141, 0.3) 0%, transparent 70%);
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+/* Card hover lift */
+.landing-card-lift {
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.landing-card-lift:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 20px 40px -12px rgba(13, 184, 141, 0.15),
+    0 8px 16px -4px rgba(0, 0, 0, 0.06);
+}
+
+/* Infinite horizontal badge ticker */
+.landing-badge-track {
+  display: flex;
+  gap: 1.5rem;
+  animation: landing-badge-scroll 25s linear infinite;
+  width: max-content;
+}
+
+/* SVG wave divider between sections */
+.landing-wave-divider {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+.landing-wave-divider svg {
+  display: block;
+  width: calc(100% + 1.3px);
+  height: 48px;
+}
+@media (min-width: 768px) {
+  .landing-wave-divider svg { height: 72px; }
+}
+
+/* Sticky floating CTA bar */
+.landing-sticky-cta {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  animation: landing-sticky-up 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Animated gradient text */
+.landing-gradient-text {
+  background: linear-gradient(135deg, #0DB88D 0%, #087F66 50%, #0DB88D 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: landing-gradient-shift 4s ease infinite;
+}
+
+/* Subtle dot grid background */
+.landing-dot-grid {
+  background-size: 28px 28px;
+  background-image: radial-gradient(circle, rgba(13, 184, 141, 0.08) 1.5px, transparent 1.5px);
+}
+
+/* Scroll-driven parallax for hero background (progressive enhancement) */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .landing-hero-parallax-bg {
+      animation: landing-hero-parallax linear both;
+      animation-timeline: scroll();
+      animation-range: 0vh 100vh;
+    }
+  }
+}
+
+/* Infinite horizontal ticker for trust badges */
+.landing-ticker-track {
+  display: flex;
+  width: max-content;
+}
+.landing-ticker-track > * {
+  flex-shrink: 0;
+  display: flex;
+  gap: 2rem;
+  padding-right: 2rem;
+  animation: landing-ticker 30s linear infinite;
+}
