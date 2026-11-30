@@ -24,6 +24,7 @@ assert.equal(quotedWhatsAppMessageId({extendedTextMessage:{text:"1",contextInfo:
 assert.equal(quotedWhatsAppMessageId({conversation:"1"}),null);
 assert.equal(inboundWhatsAppText({protocolMessage:{type:0},enc:{type:"pkmsg",payload:"redacted"}}),"", "encrypted protocol stanzas are not inbound user text");
 assert.equal(inboundWhatsAppText({conversation:"Oi, gostaria de agendar"}),"Oi, gostaria de agendar", "ordinary inbound text remains processable");
+assert.equal(inboundWhatsAppText({conversation:"Boa tarde",messageContextInfo:{deviceListMetadataVersion:2}}),"Boa tarde", "Evolution context metadata must not hide user text");
 for(const option of ["1","2","3"])assert.equal(reminderResponseOption(option),option);
 
 assert.equal(normalizeIndividualDestination("+55 (11) 99999-9999"), "5511999999999");

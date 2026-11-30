@@ -98,7 +98,10 @@ export async function POST(request:NextRequest){
   if(!messageId||messageId.length>MAX_PROVIDER_MESSAGE_ID_LENGTH)return NextResponse.json({ok:true,ignored:"invalid_message_id"});
   const fromMe=Boolean(key.fromMe);
   const text=inboundWhatsAppText(data.message);
-  if (!text && !fromMe) return NextResponse.json({ok:true,ignored:"unsupported_message_type"});
+  if (!text && !fromMe) {
+   console.info("[WhatsApp inbound] ignored", {tenantId:tenant.id,reason:"unsupported_message_type",messageId});
+   return NextResponse.json({ok:true,ignored:"unsupported_message_type"});
+  }
   const claim=await pool.query(
     `INSERT INTO whatsapp_inbound_events(tenant_id,provider_message_id,status)
      VALUES($1,$2,'processing')

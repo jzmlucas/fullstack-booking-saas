@@ -4,6 +4,8 @@ O workflow `.github/workflows/quality.yml` roda em pull requests e pushes para `
 
 O chatbot usa `ai-service/uv.lock` no CI e no Docker para instalar as mesmas versões de dependências.
 
+A versão atual é `v1.1.3`. Ela corrige o recebimento de mensagens de texto da Evolution que incluem `messageContextInfo`, mantendo o histórico de versões anteriores nas tags Git. A tag de release identifica o código; as imagens publicadas pelo workflow usam o SHA do commit e `main`.
+
 A versão 1.0.0 inicia bancos novos com o baseline `db/migrations/001_initial_schema.sql` e aplica as migrations posteriores em ordem, incluindo `002_chatbot_seven_day_memory.sql`. O arquivo `schema.sql` contém o SQL do baseline, antes das migrations posteriores. O executor confere o checksum de cada migration aplicada e recusa bancos com histórico desconhecido. Em bancos reconhecidos, após validar a equivalência estrutural, o histórico legado é copiado para `_schema_migrations_legacy`; `_schema_migrations` mantém somente migrations do release atual.
 
 **Transição de bancos existentes:** o executor reconhece somente migrations históricas embutidas no baseline e a lista explícita de entradas legadas conhecidas. Antes de arquivá-las, valida a equivalência estrutural ao baseline, incluindo a normalização de `billing_cycle`; a operação de cópia e remoção do ledger ativo ocorre em uma transação. O registro antigo continua auditável em `_schema_migrations_legacy`, e o baseline atual fica registrado em `_schema_migrations`. Histórico desconhecido ou schema divergente interrompe a implantação sem apagar registros. Não remova manualmente o ledger nem execute o baseline sobre tabelas existentes.

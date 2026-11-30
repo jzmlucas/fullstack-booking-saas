@@ -1,6 +1,6 @@
 # FolhaAgenda
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-16803c)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.3-16803c)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
@@ -48,3 +48,5 @@ Use `npm run db:migrate` apenas com um banco de desenvolvimento descartável ou 
 - [Configuração de exemplo](.env.example)
 
 **Versão inicial:** `v1.0.0`.
+
+**Versão atual:** `v1.1.3`.

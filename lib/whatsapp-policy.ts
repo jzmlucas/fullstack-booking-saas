@@ -63,7 +63,7 @@ export function inboundWhatsAppText(message: unknown): string {
   const value = message as Record<string, unknown>;
   // Baileys/Evolution may forward encrypted protocol stanzas (for example
   // verified_name + enc/pkmsg). They are not user-authored chat messages.
-  if (value.protocolMessage || value.senderKeyDistributionMessage || value.messageContextInfo || value.enc) return "";
+  if (value.protocolMessage || value.senderKeyDistributionMessage || value.enc) return "";
   const extended = value.extendedTextMessage as Record<string, unknown> | undefined;
   const buttons = value.buttonsResponseMessage as Record<string, unknown> | undefined;
   const list = value.listResponseMessage as Record<string, unknown> | undefined;
