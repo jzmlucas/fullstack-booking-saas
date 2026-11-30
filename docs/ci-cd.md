@@ -4,7 +4,7 @@ O workflow `.github/workflows/quality.yml` roda em pull requests e pushes para `
 
 O chatbot usa `ai-service/uv.lock` no CI e no Docker para instalar as mesmas versões de dependências.
 
-A versão atual é `v1.1.4`. Ela corrige o recebimento de mensagens de texto da Evolution que incluem `messageContextInfo`, mantendo o histórico de versões anteriores nas tags Git. A tag de release identifica o código; as imagens publicadas pelo workflow usam o SHA do commit e `main`.
+A versão atual é `v1.2.0`. O atendente com IA e as análises de negócio com IA estão implementados; o atendimento natural ainda precisa de ajustes e validação em conversas reais. As análises dependem das flags e credenciais do ambiente, e a compra permanece desativada na configuração de exemplo. A tag de release identifica o código; as imagens publicadas pelo workflow usam o SHA do commit e `main`.
 
 A versão 1.0.0 inicia bancos novos com o baseline `db/migrations/001_initial_schema.sql` e aplica as migrations posteriores em ordem, incluindo `002_chatbot_seven_day_memory.sql`. O arquivo `schema.sql` contém o SQL do baseline, antes das migrations posteriores. O executor confere o checksum de cada migration aplicada e recusa bancos com histórico desconhecido. Em bancos reconhecidos, após validar a equivalência estrutural, o histórico legado é copiado para `_schema_migrations_legacy`; `_schema_migrations` mantém somente migrations do release atual.
 

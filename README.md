@@ -1,6 +1,6 @@
 # FolhaAgenda
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-1.1.4-16803c)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.2.0-16803c)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
@@ -13,10 +13,12 @@ Pequenos negócios de serviços ainda organizam horários por mensagens, planilh
 - Painel para administrar agenda, clientes, serviços, equipe, expediente e bloqueios.
 - Contas com acesso por estabelecimento e permissões para proprietário, recepção e profissionais.
 - Comunicação por e-mail e WhatsApp via Evolution API, com processamento em segundo plano.
+- Atendente com IA para conversas no WhatsApp, consulta de informações do estabelecimento e apoio ao agendamento. A naturalidade das respostas ainda está em ajuste.
+- Análises de negócio com IA implementadas; disponibilidade depende de ativação e validação no ambiente.
 - Assinaturas do SaaS e módulo de clubes com benefícios e pagamentos próprios por estabelecimento.
 - Personalização da página pública conforme os recursos do plano.
 
-Alguns recursos dependem de configuração externa e do plano contratado. A análise de negócio por IA está desabilitada na configuração atual.
+Alguns recursos dependem de configuração externa e do plano contratado. A configuração de exemplo mantém as análises com IA e as compras de análises desativadas; não habilite cobrança sem validar o fluxo completo.
 
 ## Tecnologia
 
@@ -49,4 +51,4 @@ Use `npm run db:migrate` apenas com um banco de desenvolvimento descartável ou 
 
 **Versão inicial:** `v1.0.0`.
 
-**Versão atual:** `v1.1.4`.
+**Versão atual:** `v1.2.0`.
