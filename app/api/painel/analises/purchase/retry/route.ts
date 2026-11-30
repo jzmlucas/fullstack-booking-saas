@@ -7,6 +7,7 @@ export async function POST(request: NextRequest) {
   if (!sameOriginRequest(request).allowed) return securityHeaders(NextResponse.json({ error: "Origem inválida." }, { status: 403 }));
   const auth = await requireAuth(request, ["owner"]);
   if ("errorResponse" in auth) return auth.errorResponse;
+  if (auth.user.isDemo) return securityHeaders(NextResponse.json({ error: "Análises com IA não estão disponíveis na demonstração." }, { status: 403 }));
   if (!pool) return securityHeaders(NextResponse.json({ error: "Banco indisponível." }, { status: 503 }));
   let id: string;
   try { const body = await request.json() as { id?: string }; id = body.id || ""; }

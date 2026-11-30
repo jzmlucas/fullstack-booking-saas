@@ -36,8 +36,8 @@ export async function POST(request: NextRequest) {
   const parsed = ActionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   const action = parsed.data;
-  const enabled = await pool.query(`SELECT enabled FROM chatbot_settings WHERE tenant_id=$1`, [action.tenantId]);
-  if (enabled.rows[0]?.enabled !== true) return NextResponse.json({ error: "Chatbot disabled" }, { status: 403 });
+  const enabled = await pool.query(`SELECT c.enabled,COALESCE(t.is_demo,false) AS is_demo FROM chatbot_settings c JOIN tenants t ON t.id=c.tenant_id WHERE c.tenant_id=$1`, [action.tenantId]);
+  if (enabled.rows[0]?.is_demo || enabled.rows[0]?.enabled !== true) return NextResponse.json({ error: "Chatbot disabled" }, { status: 403 });
 
   if (action.action === "catalog") {
     const [services, professionals, hours] = await Promise.all([

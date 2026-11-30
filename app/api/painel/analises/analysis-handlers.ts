@@ -16,6 +16,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 export async function GET(request: NextRequest, previewOnly = false) {
   const auth = await requireAuth(request, ["owner"]);
   if ("errorResponse" in auth) return auth.errorResponse;
+  if (auth.user.isDemo) return respond({ error: "Análises com IA não estão disponíveis na demonstração." }, 403);
   const rate = await enforceRateLimit(request, RATE_LIMITS.panelRead, rateLimitDimensions(request,
     { type: "user", value: auth.user.id }, { type: "tenant", value: auth.user.tenantId }));
   if (!rate.allowed) return rateLimitResponse(rate);

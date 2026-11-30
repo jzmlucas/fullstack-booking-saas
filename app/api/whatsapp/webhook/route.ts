@@ -51,7 +51,7 @@ export async function POST(request:NextRequest){
  if(event==="MESSAGES_UPSERT"&&isNonIndividualMessageKey(key))return NextResponse.json({ok:true,ignored:"non_individual"});
  const instance=String(body.instance||body.instanceName||body.data?.instance?.instanceName||"");
  if(!instance)return NextResponse.json({ok:true});
- const {rows}=await pool.query(`SELECT id,slug FROM tenants WHERE whatsapp_instance_name=$1 LIMIT 1`,[instance]); const tenant=rows[0]; if(!tenant)return NextResponse.json({ok:true});
+ const {rows}=await pool.query(`SELECT id,slug,COALESCE(is_demo,false) AS is_demo FROM tenants WHERE whatsapp_instance_name=$1 LIMIT 1`,[instance]); const tenant=rows[0]; if(!tenant)return NextResponse.json({ok:true});
  if(event==="CONNECTION_UPDATE"){
   const state=String(body.data?.state||body.data?.connection||body.state||"");
   const connectedPhone=mapStatus(state)==="CONECTADO"?(individualPhoneFromJid(data.wuid)||individualPhoneFromJid(data.ownerJid)):null;
@@ -93,6 +93,7 @@ export async function POST(request:NextRequest){
   return NextResponse.json({ok:true});
  }
  if(event==="MESSAGES_UPSERT"){
+  if(tenant.is_demo)return NextResponse.json({ok:true,ignored:"demo_tenant"});
   // The early guard above ensures only individual user JIDs or opaque LIDs reach this block.
   const messageId=typeof key.id==="string"?key.id.trim():"";
   if(!messageId||messageId.length>MAX_PROVIDER_MESSAGE_ID_LENGTH)return NextResponse.json({ok:true,ignored:"invalid_message_id"});

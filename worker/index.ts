@@ -76,13 +76,14 @@ const worker = new Worker("whatsapp", async job => {
 const chatbotInboundWorker = new Worker("chatbot-inbound", async job => {
   if (!pool) throw new Error("DATABASE_UNAVAILABLE");
   const { tenantId, contact, messageId } = job.data as { tenantId: string; contact: string; messageId: string };
-  const event = await pool.query(`SELECT m.content,c.enabled,COALESCE(v.status,'bot') AS conversation_status
+  const event = await pool.query(`SELECT m.content,c.enabled,COALESCE(t.is_demo,false) AS is_demo,COALESCE(v.status,'bot') AS conversation_status
     FROM whatsapp_messages m JOIN chatbot_settings c ON c.tenant_id=m.tenant_id
+    JOIN tenants t ON t.id=m.tenant_id
     LEFT JOIN chatbot_conversations v ON v.tenant_id=m.tenant_id AND v.contact=m.recipient
     WHERE m.tenant_id=$1 AND m.provider_message_id=$2 AND m.recipient=$3 AND m.direction='IN' LIMIT 1`,
     [tenantId, messageId, contact]);
   const row = event.rows[0];
-  if (!row?.enabled || row.conversation_status !== "bot" || !row.content) return { outcome: "skipped" };
+  if (!row?.enabled || row.is_demo || row.conversation_status !== "bot" || !row.content) return { outcome: "skipped" };
   const answer = await withWhatsAppInstanceSlot(`chatbot:${tenantId}:${contact}`, 0,
     () => askChatbot({ tenantId, contact, eventId: messageId, message: row.content }));
   if (answer.reply) await enqueueWhatsApp("chatbot", { tenantId, kind: "chatbot", recipient: contact,

@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const auth = await requireAuth(request, ["owner"]);
   if ("errorResponse" in auth) return auth.errorResponse;
+  if (auth.user.isDemo) return securityHeaders(NextResponse.json({ error: "Análises com IA não estão disponíveis na demonstração." }, { status: 403 }));
   if (!pool) return securityHeaders(NextResponse.json({ error: "Banco indisponível." }, { status: 503 }));
   const id = request.nextUrl.searchParams.get("id");
   if (id && !/^[0-9a-f-]{36}$/i.test(id)) return securityHeaders(NextResponse.json({ error: "Compra inválida." }, { status: 400 }));
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
   if (!sameOriginRequest(request).allowed) return securityHeaders(NextResponse.json({ error: "Origem inválida." }, { status: 403 }));
   const auth = await requireAuth(request, ["owner"]);
   if ("errorResponse" in auth) return auth.errorResponse;
+  if (auth.user.isDemo) return securityHeaders(NextResponse.json({ error: "Análises com IA não estão disponíveis na demonstração." }, { status: 403 }));
   if (process.env.AI_ANALYSIS_ENABLED !== "true" || process.env.AI_ANALYSIS_PURCHASES_ENABLED !== "true") return securityHeaders(NextResponse.json({ error: "Compra de análises ainda não disponível." }, { status: 503 }));
   if (!process.env.CLUB_MP_CLIENT_ID || !process.env.CLUB_MP_CLIENT_SECRET || !process.env.CLUB_MP_WEBHOOK_SECRET || !process.env.GEMINI_API_KEY) return securityHeaders(NextResponse.json({ error: "Cobrança indisponível." }, { status: 503 }));
   return purchaseAnalysis(request);

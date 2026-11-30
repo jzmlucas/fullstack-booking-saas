@@ -24,6 +24,7 @@ const ResumeSchema = z.object({ contact: z.string().trim().regex(/^\+?[0-9 ()-]{
 async function authorize(request: NextRequest) {
   const auth = await requireAuth(request, ["owner"]);
   if ("errorResponse" in auth) return { error: auth.errorResponse } as const;
+  if (auth.user.isDemo) return { error: NextResponse.json({ error: "O atendente com IA não está disponível na demonstração." }, { status: 403 }) } as const;
   const rate = await enforceRateLimit(request, RATE_LIMITS.panelWrite, rateLimitDimensions(request,
     { type: "user", value: auth.user.id }, { type: "tenant", value: auth.user.tenantId }));
   if (!rate.allowed) return { error: rateLimitResponse(rate) } as const;

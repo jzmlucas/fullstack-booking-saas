@@ -13,7 +13,9 @@ const mutation = z.object({
 
 async function authorized(request: NextRequest) {
   const auth = await requireAuth(request, ["owner", "reception"]);
-  return "errorResponse" in auth ? { error: auth.errorResponse } as const : { tenantId: auth.user.tenantId } as const;
+  return "errorResponse" in auth ? { error: auth.errorResponse } as const
+    : auth.user.isDemo ? { error: NextResponse.json({ error: "O atendente com IA não está disponível na demonstração." }, { status: 403 }) } as const
+    : { tenantId: auth.user.tenantId } as const;
 }
 
 export async function GET(request: NextRequest) {

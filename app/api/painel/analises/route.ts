@@ -14,6 +14,7 @@ const unavailable = () => securityHeaders(NextResponse.json(
 export async function GET(request: NextRequest) {
   const auth = await requireAuth(request, ["owner"]);
   if ("errorResponse" in auth) return auth.errorResponse;
+  if (auth.user.isDemo) return securityHeaders(NextResponse.json({ error: "Análises com IA não estão disponíveis na demonstração." }, { status: 403 }));
   if (process.env.AI_ANALYSIS_ENABLED === "true") return listAnalysisReports(request);
   if (localAnalysisPreviewAllowed(auth.user.tenantSlug)) return listAnalysisReports(request, true);
   return unavailable();
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
   if (!origin.allowed) return securityHeaders(NextResponse.json({ error: "Origem da solicitação inválida." }, { status: 403 }));
   const auth = await requireAuth(request, ["owner"]);
   if ("errorResponse" in auth) return auth.errorResponse;
+  if (auth.user.isDemo) return securityHeaders(NextResponse.json({ error: "Análises com IA não estão disponíveis na demonstração." }, { status: 403 }));
   if (process.env.AI_ANALYSIS_ENABLED === "true") return generateReport(request);
   return unavailable();
 }

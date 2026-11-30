@@ -2,6 +2,12 @@
 
 O atendimento por WhatsApp usa a Evolution API, o serviço `ai-service` e a rota interna `POST /api/internal/chatbot/actions`. O identificador do estabelecimento e o contato são fixados pelo servidor. O modelo só escolhe entre ações permitidas; os campos são validados pela rota antes de qualquer acesso ao banco.
 
+## Disponibilidade em demonstrações
+
+Estabelecimentos de demonstração (`tenants.is_demo = true`) não podem usar recursos de IA. As rotas do painel bloqueiam configuração, consulta e gerenciamento de conversas do chatbot; o webhook não enfileira mensagens de demonstração; jobs já pendentes são descartados pelo worker; e o serviço de IA recusa chat e sincronização da base de conhecimento. A rota interna de ações também verifica a marcação do estabelecimento antes de consultar ou alterar dados.
+
+Essa regra é aplicada no servidor e não depende de ocultar controles na interface. Para análises de negócio, leitura de relatórios, geração e compras também são bloqueadas para demos, com resposta HTTP 403.
+
 ## Fluxo de agenda
 
 1. `catalog` consulta serviços, profissionais e expediente atuais. `appointments` consulta apenas agendamentos futuros confirmados associados ao telefone no estabelecimento.
