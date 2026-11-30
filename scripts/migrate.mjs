@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { getBaselineColumns } from './migration-baseline-columns.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -229,18 +230,7 @@ async function assertLegacySchemaEquivalent(client) {
   if (missing.length) throw new Error(`Schema legado incompleto; tabelas ausentes: ${missing.join(', ')}`);
 
   const baseline = fs.readFileSync(path.join(MIGRATIONS_DIR, '001_initial_schema.sql'), 'utf-8');
-  const requiredColumns = new Map();
-  const tablePattern = /CREATE TABLE IF NOT EXISTS\s+(\w+)\s*\(([\s\S]*?)\n\);/gi;
-  for (const match of baseline.matchAll(tablePattern)) {
-    const table = match[1];
-    const body = match[2];
-    const columns = body.split('\n').flatMap((line) => {
-      const column = line.match(/^\s{2,}([a-z_][a-z0-9_]*)\s+/i);
-      if (!column || /^(?:CONSTRAINT|PRIMARY|UNIQUE|FOREIGN|CHECK|EXCLUDE)\b/i.test(column[1])) return [];
-      return [column[1]];
-    });
-    if (columns.length) requiredColumns.set(table, columns);
-  }
+  const requiredColumns = getBaselineColumns(baseline);
   const existingColumns = await client.query(`SELECT table_name,column_name FROM information_schema.columns
     WHERE table_schema='public'`);
   const columnMap = new Map();
