@@ -78,20 +78,38 @@ async function runMigrations() {
     const { rows: appliedRows } = await client.query('SELECT name, checksum FROM _schema_migrations ORDER BY id ASC');
     const appliedMap = new Map(appliedRows.map((r) => [r.name, r.checksum]));
     const baselineName = '001_initial_schema.sql';
-    if (appliedRows.length > 0 && !appliedMap.has(baselineName)) {
-      throw new Error(
-        'Banco com histórico anterior à v1.0.0. O baseline único é apenas para bancos novos; ' +
-        'preserve o banco e siga o plano de transição em docs/ci-cd.md.'
-      );
-    }
     // 3. Scan migrations folder
     const files = fs
       .readdirSync(MIGRATIONS_DIR)
       .filter((f) => f.endsWith('.sql'))
       .sort();
-    const unknownApplied = appliedRows.filter((row) => !files.includes(row.name));
+    const baselineChecksum = crypto.createHash('sha256')
+      .update(fs.readFileSync(path.join(MIGRATIONS_DIR, baselineName), 'utf-8')).digest('hex');
+    if (appliedMap.has(baselineName) && appliedMap.get(baselineName) !== baselineChecksum) {
+      throw new Error('Checksum divergente do baseline 001; nenhuma migration foi aplicada.');
+    }
+    const legacyMigrationNames = new Set(files.flatMap((file) => {
+      const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf-8');
+      return [...sql.matchAll(/^-- Source: (\d{3}_[a-z0-9_]+\.sql)$/gm)].map((match) => match[1]);
+    }));
+    const unknownApplied = appliedRows.filter((row) => !files.includes(row.name) && !legacyMigrationNames.has(row.name));
     if (unknownApplied.length > 0) {
-      throw new Error('Banco com migrations fora do baseline v1.0.0. Preserve o banco e siga docs/ci-cd.md.');
+      throw new Error(`Histórico contém migrations sem equivalente neste release: ${unknownApplied.map((row) => row.name).join(', ')}`);
+    }
+    const legacyRows = appliedRows.filter((row) => legacyMigrationNames.has(row.name));
+    const baselineRow = appliedRows.find((row) => row.name === baselineName);
+    if (legacyRows.length > 0 && !baselineRow) {
+      await client.query('BEGIN');
+      try {
+        await assertLegacySchemaEquivalent(client);
+        await client.query('INSERT INTO _schema_migrations (name, checksum) VALUES ($1, $2)', [baselineName, baselineChecksum]);
+        await client.query('COMMIT');
+        appliedMap.set(baselineName, baselineChecksum);
+        console.log(`  [OK] Histórico legado validado; baseline ${baselineName} registrado sem reaplicação.`);
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      }
     }
 
     console.log(`Encontradas ${files.length} migrações no diretório db/migrations/`);
@@ -168,6 +186,64 @@ async function runMigrations() {
     process.exitCode = 1;
   } finally {
     await pool.end();
+  }
+}
+
+async function assertLegacySchemaEquivalent(client) {
+  const requiredRelations = [
+    'tenants', 'tenant_members', 'professionals', 'services', 'professional_services', 'appointments',
+    'customers', 'tenant_settings', 'chatbot_settings', 'chatbot_conversations', 'chatbot_messages',
+    'chatbot_knowledge_chunks', 'chatbot_rate_limits',
+  ];
+  const relations = await client.query(`SELECT c.relname AS name FROM pg_class c
+    JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p')`);
+  const relationNames = new Set(relations.rows.map((row) => row.name));
+  const missing = requiredRelations.filter((name) => !relationNames.has(name));
+  if (missing.length) throw new Error(`Schema legado incompleto; tabelas ausentes: ${missing.join(', ')}`);
+
+  const baseline = fs.readFileSync(path.join(MIGRATIONS_DIR, '001_initial_schema.sql'), 'utf-8');
+  const requiredColumns = new Map();
+  const tablePattern = /CREATE TABLE IF NOT EXISTS\s+(\w+)\s*\(([\s\S]*?)\n\);/gi;
+  for (const match of baseline.matchAll(tablePattern)) {
+    const table = match[1];
+    const body = match[2];
+    const columns = body.split('\n').flatMap((line) => {
+      const column = line.match(/^\s{2,}([a-z_][a-z0-9_]*)\s+/i);
+      if (!column || /^(?:CONSTRAINT|PRIMARY|UNIQUE|FOREIGN|CHECK|EXCLUDE)\b/i.test(column[1])) return [];
+      return [column[1]];
+    });
+    if (columns.length) requiredColumns.set(table, columns);
+  }
+  const existingColumns = await client.query(`SELECT table_name,column_name FROM information_schema.columns
+    WHERE table_schema='public'`);
+  const columnMap = new Map();
+  for (const row of existingColumns.rows) {
+    if (!columnMap.has(row.table_name)) columnMap.set(row.table_name, new Set());
+    columnMap.get(row.table_name).add(row.column_name);
+  }
+  const absent = [];
+  for (const [table, columns] of requiredColumns) {
+    for (const column of columns) {
+      if (!columnMap.get(table)?.has(column)) absent.push(`${table}.${column}`);
+    }
+  }
+  for (const name of requiredRelations) {
+    if (!requiredColumns.has(name)) throw new Error(`Baseline sem definicao necessaria para validar ${name}.`);
+  }
+  if (absent.length) throw new Error(`Schema legado diverge do baseline; colunas ausentes: ${absent.slice(0, 20).join(', ')}`);
+
+  const billing = await client.query(`SELECT column_default FROM information_schema.columns
+    WHERE table_schema='public' AND table_name='tenants' AND column_name='billing_cycle'`);
+  const constraint = await client.query(`SELECT pg_get_constraintdef(c.oid) AS definition FROM pg_constraint c
+    WHERE c.conrelid='public.tenants'::regclass AND c.conname='tenants_billing_cycle_check'`);
+  if (!billing.rows[0]?.column_default?.includes('monthly')
+      || !constraint.rows[0]?.definition?.includes('monthly')
+      || !constraint.rows[0]?.definition?.includes('annual')) {
+    throw new Error('Schema legado ainda não concluiu a normalização de billing_cycle; aplique a migration legada 087 antes deste release.');
+  }
+  const uppercaseCycles = await client.query(`SELECT count(*)::int AS count FROM tenants WHERE billing_cycle IN ('MONTHLY','YEARLY')`);
+  if (uppercaseCycles.rows[0].count > 0) {
+    throw new Error('Dados legados ainda contêm billing_cycle em maiúsculas; normalize-os antes de registrar o baseline.');
   }
 }
 
