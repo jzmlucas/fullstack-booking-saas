@@ -21,8 +21,7 @@ export function HttpErrorPage({
     <main className="min-h-[100svh] bg-white text-ink">
       <div className="mx-auto flex min-h-[100svh] w-full max-w-6xl flex-col px-5 py-8 sm:px-8 lg:px-10">
         <header>
-          <Link href="/" className="inline-flex items-center gap-2.5" aria-label="FolhaAgenda — página inicial">
-            <img src="/brand/leaf-logo.svg" alt="" aria-hidden="true" className="h-9 w-9 object-contain" />
+          <Link href="/" className="inline-flex items-center" aria-label="FolhaAgenda — página inicial">
             <span className="text-[19px] font-extrabold tracking-[-0.045em] sm:text-[21px]">Folha<span className="text-brand">Agenda</span></span>
           </Link>
         </header>

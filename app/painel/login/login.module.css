@@ -93,12 +93,6 @@
   color: var(--color-primary);
 }
 
-.brandIcon {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
 .heading .eyebrow {
   margin: 0 0 10px;
 }
@@ -421,11 +415,6 @@
 
   .brand {
     font-size: 20px;
-  }
-
-  .brandIcon {
-    width: 32px;
-    height: 32px;
   }
 
   .heading h1 {

@@ -3,7 +3,6 @@ self.addEventListener("push", (event) => {
   try { payload = event.data ? event.data.json() : {}; } catch { payload = {}; }
   event.waitUntil(self.registration.showNotification("Lembrete de agendamento", {
     body: typeof payload.body === "string" ? payload.body.slice(0, 180) : "Seu atendimento está próximo.",
-    icon: "/brand/leaf-logo.svg",
     data: { url: typeof payload.url === "string" ? payload.url : "/" },
     tag: typeof payload.id === "string" ? `booking-${payload.id}` : "booking-reminder",
   }));

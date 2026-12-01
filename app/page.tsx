@@ -15,7 +15,7 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP
 
 export const metadata: Metadata = {
   title: "Agenda online para organizar seus atendimentos | FolhaAgenda",
-  description: "Organize agendamentos, equipe e clientes em uma agenda online. Configure lembretes pelo WhatsApp, clubes de assinatura e reengajamento conforme seu plano. Teste grátis por 14 dias.",
+  description: "Pare de organizar horários por mensagem. Receba agendamentos online, organize sua equipe e conte com chatbot no WhatsApp. Teste grátis por 14 dias, sem cartão.",
   alternates: { canonical: "/" },
 };
 
@@ -27,7 +27,6 @@ const landingStructuredData = {
       "@id": `${siteUrl}/#organization`,
       name: "FolhaAgenda",
       url: siteUrl,
-      logo: `${siteUrl}/favicons/favicon-32x32.png`,
     },
     {
       "@type": "SoftwareApplication",

@@ -408,13 +408,7 @@ export default function PainelLayout({
       {/* Sidebar Desktop */}
       <aside className="panel-sidebar fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-white lg:flex">
         <div className="flex h-[88px] items-center justify-between gap-2 px-4">
-          <Link href="/painel" className="flex items-center gap-2 min-w-0" aria-label="FolhaAgenda — painel">
-            <img
-              src="/brand/leaf-logo.svg"
-              alt=""
-              aria-hidden="true"
-              className="h-9 w-9 shrink-0 object-contain"
-            />
+          <Link href="/painel" className="flex min-w-0 items-center" aria-label="FolhaAgenda — painel">
             <span className="panel-sidebar-label whitespace-nowrap text-[19px] font-extrabold tracking-[-0.045em] text-ink">
               Folha<span className="text-brand">Agenda</span>
             </span>

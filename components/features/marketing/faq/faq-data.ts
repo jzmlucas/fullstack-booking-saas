@@ -1,11 +1,15 @@
 export const landingFaqItems = [
   [
     "Como meus clientes agendam?",
-    "Eles abrem seu link de agendamento, consultam serviços, preços e horários disponíveis, escolhem um horário e confirmam pelo navegador. Você acompanha os agendamentos no painel.",
+    "Eles abrem seu link, consultam serviços, preços e horários disponíveis e confirmam pelo navegador. Você acompanha tudo no painel, sem precisar organizar cada pedido por mensagem.",
+  ],
+  [
+    "O FolhaAgenda tem chatbot para atendimento?",
+    "Sim. Ao conectar o WhatsApp e ativar o recurso, o chatbot pode responder dúvidas com base nas informações do estabelecimento e ajudar com agendamentos, cancelamentos e remarcações. Você configura as informações e pode assumir a conversa quando precisar.",
   ],
   [
     "Como funcionam os lembretes pelo WhatsApp?",
-    "Você configura as mensagens disponíveis no seu plano. O envio depende da integração com o WhatsApp estar ativa, das configurações do estabelecimento e da cota disponível.",
+    "Você configura os lembretes disponíveis no seu plano. O envio depende da integração com o WhatsApp estar ativa e das configurações do estabelecimento.",
   ],
   [
     "Como funcionam os clubes de assinatura?",

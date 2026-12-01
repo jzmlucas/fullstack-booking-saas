@@ -12,8 +12,7 @@ export function Footer({ variant = "business" }: { variant?: "business" | "club"
       <div className="mx-auto max-w-[1240px] px-4 pb-8 pt-12 sm:px-8 sm:pb-10 sm:pt-16 lg:px-10">
         <div className="grid gap-9 sm:grid-cols-2 lg:grid-cols-[1.45fr_.8fr_.8fr_.85fr_.75fr] lg:gap-8">
           <div className="max-w-[320px]">
-            <Link href={club ? "/clubes/portal" : "/"} className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-              <img src="/brand/leaf-logo.svg" alt="" aria-hidden="true" className="h-8 w-8 object-contain" />
+            <Link href={club ? "/clubes/portal" : "/"} className="inline-flex items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
               <span className="text-lg font-extrabold tracking-[-.05em] text-white">FolhaAgenda</span>
             </Link>
             <p className="mt-4 text-sm leading-6 text-white/65">{club ? "Benefícios e assinaturas organizados no mesmo lugar." : "Agendamentos e rotina de atendimento, em uma agenda feita para acompanhar você."}</p>

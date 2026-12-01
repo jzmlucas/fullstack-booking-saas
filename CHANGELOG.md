@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.4.1 - 2026-12-01
+
+- Remove o símbolo gráfico da marca das interfaces, notificações e metadados de ícone do navegador e instalação.
+- Simplifica os textos da página inicial para destacar dores e benefícios da agenda e do atendimento.
+- Atualiza o FAQ para explicar o chatbot no WhatsApp e as condições de ativação.
+- Sincroniza versões do aplicativo, documentação e badges para `1.4.1`.
+
 ## 1.4.0 - 2026-11-30
 
 - Evolui o chatbot para um agente secretário de IA completo com *Tool-Calling* (LangChain + Gemini) e respostas naturais geradas pelo modelo de LLM no estilo do estabelecimento.

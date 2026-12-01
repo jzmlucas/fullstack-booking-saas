@@ -10,14 +10,8 @@ function Brand({ footer = false }: { footer?: boolean }) {
     <Link
       href="/"
       aria-label="FolhaAgenda — início"
-      className="group inline-flex items-center gap-2.5"
+      className="group inline-flex items-center"
     >
-      <img
-        src="/brand/leaf-logo.svg"
-        alt=""
-        aria-hidden="true"
-        className={`${footer ? "h-8 w-8" : "h-9 w-9"} object-contain transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transform-none`}
-      />
       <span className={`${footer ? "text-lg" : "text-[19px] sm:text-[21px]"} font-extrabold tracking-[-0.045em] text-ink`}>
         Folha<span className="text-brand">Agenda</span>
       </span>

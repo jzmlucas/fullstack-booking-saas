@@ -1,6 +1,6 @@
 # Atendente por IA
 
-Documentação técnica e operacional do agente secretário de IA do **FolhaAgenda** (`v1.4.0` / `ai-service v0.3.0`).
+Documentação técnica e operacional do agente secretário de IA do **FolhaAgenda** (`v1.4.1` / `ai-service v0.3.0`).
 
 ---
 

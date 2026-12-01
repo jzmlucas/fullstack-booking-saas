@@ -63,8 +63,7 @@ export function Header() {
   return (
     <header ref={headerRef} className="public-site-nav fixed inset-x-0 top-2 z-[100] px-2 sm:top-4 sm:px-5">
       <div className="mx-auto flex min-h-[54px] max-w-[1320px] items-center justify-between gap-2 rounded-full border border-white/80 bg-white/90 px-2 shadow-[0_12px_36px_-24px_rgba(24,26,32,.32)] backdrop-blur-xl sm:min-h-[62px] sm:px-5 lg:px-6">
-        <Link href="/" onClick={closeMenus} className="group flex min-w-0 shrink items-center gap-2" aria-label="FolhaAgenda — início">
-          <img src="/brand/leaf-logo.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />
+        <Link href="/" onClick={closeMenus} className="group flex min-w-0 shrink items-center" aria-label="FolhaAgenda — início">
           <span className="whitespace-nowrap text-[15px] font-extrabold tracking-[-.05em] text-ink sm:text-[19px]">Folha<span className="text-brand-ink">Agenda</span></span>
         </Link>
 

@@ -316,7 +316,7 @@ export default function PublicBookingClient({ slug }: { slug: string }) {
       return (
         <div className="min-h-screen bg-white text-ink">
           <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 py-8 sm:px-8 lg:px-10">
-            <header><Link href={`/${encodeURIComponent(slug)}`} className="inline-flex items-center gap-2.5" aria-label="Voltar para a agenda do estabelecimento"><img src="/brand/leaf-logo.svg" alt="" aria-hidden="true" className="h-9 w-9 object-contain" /><span className="text-[19px] font-extrabold tracking-tight">Folha<span className="text-brand">Agenda</span></span></Link></header>
+            <header><Link href={`/${encodeURIComponent(slug)}`} className="inline-flex items-center" aria-label="Voltar para a agenda do estabelecimento"><span className="text-[19px] font-extrabold tracking-tight">Folha<span className="text-brand">Agenda</span></span></Link></header>
             <section className="flex flex-1 flex-col items-center justify-center py-8 text-center">
               <div className="w-full max-w-3xl"><img src="/images/folhaagenda-402.png" alt="Ilustração de uma conta com problema de pagamento" width={1536} height={1024} className="mx-auto h-auto w-full object-contain" /></div>
               <div className="-mt-4 max-w-xl sm:-mt-10">
@@ -519,12 +519,6 @@ export default function PublicBookingClient({ slug }: { slug: string }) {
       <div className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur sm:static sm:bg-white">
         <div className="mx-auto flex h-14 sm:h-20 max-w-6xl items-center justify-between px-4 sm:px-5">
           <div className="flex items-center gap-3">
-            <img
-              src="/brand/leaf-logo.svg"
-              alt=""
-              aria-hidden="true"
-              className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10"
-            />
             <span className="text-sm font-bold tracking-tight text-ink sm:text-base">Agendar horário</span>
           </div>
           <button type="button" onClick={() => setInfoOpen(true)} aria-label="Informações do estabelecimento" className="grid h-11 w-11 place-items-center rounded-xl text-brand-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand sm:hidden"><Info className="h-5 w-5" /></button>

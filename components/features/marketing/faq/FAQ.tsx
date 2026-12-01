@@ -11,8 +11,8 @@ export function FAQ() {
     <section id="faq" className="landing-section bg-[#FBFDFC] py-16 sm:py-24" aria-labelledby="faq-title">
       <div className="mx-auto grid max-w-[1240px] gap-8 px-4 sm:px-8 lg:grid-cols-[.72fr_1.28fr] lg:gap-16 lg:px-10">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <h2 id="faq-title" className="landing-heading">Perguntas diretas. Respostas claras.</h2>
-          <p className="landing-lead mt-4">Veja como funcionam a agenda, os lembretes, os clubes e o período de teste.</p>
+          <h2 id="faq-title" className="landing-heading">Ainda tem dúvidas?</h2>
+          <p className="landing-lead mt-4">Saiba como a agenda, o chatbot e os recursos do FolhaAgenda ajudam no seu dia a dia.</p>
           <Link href="/precos#planos" className="landing-text-link mt-5">Consultar planos <span aria-hidden="true">→</span></Link>
         </div>
 

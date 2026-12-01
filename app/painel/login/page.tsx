@@ -8,7 +8,6 @@ import {
   LockKeyhole,
   Mail,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
@@ -155,7 +154,6 @@ export default function LoginPage() {
           <div className={styles.formCard}>
             <div className={styles.authHeader}>
               <Link href="/" className={styles.brand} aria-label="FolhaAgenda — início">
-                <Image src="/brand/leaf-logo.svg" alt="" aria-hidden="true" width={48} height={48} className={styles.brandIcon} />
                 <span>Folha<span>Agenda</span></span>
               </Link>
               <Link href="/cadastro" className={styles.authLink}>Criar conta<ArrowRight aria-hidden="true" /></Link>

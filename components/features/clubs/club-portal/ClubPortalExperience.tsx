@@ -41,8 +41,7 @@ const outlineClass = "inline-flex min-h-11 items-center justify-center rounded-x
 function ClubHeader({ establishment, authenticated, accountOnly, onLogout }: { establishment: string; authenticated: boolean; accountOnly: boolean; onLogout: () => void }) {
   return <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/95 shadow-sm backdrop-blur-xl">
     <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
-      <Link href="/clubes/portal" className="inline-flex items-center gap-2.5" aria-label="FolhaAgenda, portal de clubes">
-        <img src="/brand/leaf-logo.svg" alt="" className="h-9 w-9" />
+      <Link href="/clubes/portal" className="inline-flex items-center" aria-label="FolhaAgenda, portal de clubes">
         <span className="text-lg font-extrabold tracking-tight text-ink">Folha<span className="text-brand">Agenda</span></span>
       </Link>
       <nav aria-label="Navegação do clube" className="flex w-full flex-wrap items-center justify-center gap-1 sm:w-auto sm:flex-nowrap sm:gap-2">

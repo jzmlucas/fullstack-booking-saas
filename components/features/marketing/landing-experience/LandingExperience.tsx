@@ -31,8 +31,8 @@ export function LandingExperience() {
             className="h-auto w-full"
           />
           <div className="max-w-[500px] lg:justify-self-end">
-            <h2 id="overview-title" className="landing-heading">Acompanhe sua operação em um só painel.</h2>
-            <p className="landing-lead mt-4">Na Visão geral, consulte os agendamentos do período, os serviços mais procurados e os resultados da equipe. Os indicadores acompanham os filtros selecionados.</p>
+            <h2 id="overview-title" className="landing-heading">Chega de procurar informação em vários lugares.</h2>
+            <p className="landing-lead mt-4">Veja agenda, equipe e resultados no mesmo painel. Entenda o que foi atendido e acompanhe os valores registrados no período.</p>
             <ul className="mt-7 space-y-3.5">
               {["Agendamentos confirmados e concluídos por período", "Serviços mais procurados e atendimentos por serviço", "Valores concluídos e estimativa de comissões por profissional"].map((item) => <li key={item} className="flex items-start gap-2.5 text-sm font-semibold leading-6 text-ink"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-ink"><Check className="h-3 w-3" /></span>{item}</li>)}
             </ul>
@@ -44,8 +44,8 @@ export function LandingExperience() {
       <section className="bg-[#FBFDFC] py-16 sm:py-20 lg:py-24" aria-labelledby="routine-title">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-8 lg:px-10">
           <div className="grid gap-5 md:grid-cols-[.78fr_1.22fr] md:items-end md:gap-10">
-            <div><h2 id="routine-title" className="landing-heading">Do primeiro horário ao próximo retorno.</h2></div>
-            <p className="landing-lead max-w-2xl md:pb-1">A agenda é o ponto de partida. A equipe, os clientes e as conversas ficam organizados junto com ela.</p>
+            <div><h2 id="routine-title" className="landing-heading">Menos tarefas repetidas. Mais tempo para atender.</h2></div>
+            <p className="landing-lead max-w-2xl md:pb-1">Organize horários, equipe e clientes. Deixe o link de agendamento e o chatbot ajudarem no atendimento do dia a dia.</p>
           </div>
 
           <div className="mt-9 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -92,8 +92,8 @@ export function LandingExperience() {
             />
           </div>
           <div className="order-1 max-w-[540px] lg:order-2">
-            <h2 id="messages-title" className="landing-heading">Lembretes que ajudam cada cliente a lembrar do horário.</h2>
-            <p className="landing-lead mt-4">O FolhaAgenda envia a confirmação e os lembretes com os detalhes do atendimento. Pelo WhatsApp, o cliente pode confirmar, solicitar reagendamento ou cancelar.</p>
+            <h2 id="messages-title" className="landing-heading">Menos faltas começam com uma conversa clara.</h2>
+            <p className="landing-lead mt-4">Envie confirmações e lembretes pelo WhatsApp. O cliente consulta os detalhes e pode confirmar, pedir para reagendar ou cancelar, conforme as opções configuradas.</p>
             <div className="mt-6 grid gap-3 min-[520px]:grid-cols-2">
               {[{ icon: BellRing, title: "Avisos programados", text: "Configure quando os lembretes são enviados antes do atendimento." }, { icon: Repeat2, title: "Respostas pelo WhatsApp", text: "O cliente pode confirmar, pedir para reagendar ou cancelar." }].map(({ icon: Icon, title, text }) => <div key={title} className="flex gap-3 rounded-2xl border border-line p-3.5"><span className="landing-feature-icon h-9 w-9 shrink-0"><Icon className="h-4 w-4" /></span><span><span className="block text-sm font-extrabold text-ink">{title}</span><span className="mt-1 block text-xs leading-5 text-muted">{text}</span></span></div>)}
             </div>

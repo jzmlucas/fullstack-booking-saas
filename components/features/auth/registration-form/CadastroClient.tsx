@@ -1058,8 +1058,7 @@ export default function CadastroClient({
       <div className="mx-auto flex min-h-[calc(100svh-3rem)] w-full max-w-[480px] flex-col justify-center sm:min-h-[calc(100svh-5rem)]">
         <section className="w-full rounded-3xl border border-white/60 bg-white p-6 shadow-[0_24px_80px_-24px_rgba(0,65,52,0.35)] sm:p-10">
           <div className="mb-8 flex items-center justify-between gap-3">
-            <Link href="/" className="inline-flex items-center gap-2.5" aria-label="FolhaAgenda — início">
-              <img src="/brand/leaf-logo.svg" alt="" aria-hidden="true" className="h-8 w-8 object-contain sm:h-10 sm:w-10" />
+            <Link href="/" className="inline-flex items-center" aria-label="FolhaAgenda — início">
               <span className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">Folha<span className="text-brand">Agenda</span></span>
             </Link>
             <Link href="/painel/login" className="inline-flex min-h-10 items-center gap-1 rounded-lg px-1 text-xs font-bold text-muted transition hover:text-ink">
