@@ -6,11 +6,11 @@ Estabelecimentos marcados como demo (`tenants.is_demo = true`) não podem usar I
 
 ## Fluxo de atendimento
 
-1. O atendente responde à saudação e consulta o cadastro e a base de conhecimento do estabelecimento para dúvidas informativas.
-2. Para serviços e preços, consulta `catalog`. Para disponibilidade, resolve a data no fuso do estabelecimento e consulta `slots`. Se faltar o serviço, apresenta o catálogo e pergunta qual o cliente deseja.
-3. Os horários retornados são mostrados com número e hora local. A escolha é vinculada à lista devolvida pela tool e expira após cinco minutos. O nome do cliente é solicitado antes de preparar `book`.
-4. Para consultar, cancelar ou remarcar, `appointments` lista apenas agendamentos futuros associados ao telefone recebido. Cancelamento e remarcação aceitam a escolha numérica. Remarcação consulta novos horários do serviço e profissional do agendamento.
-5. `book`, `cancel` e `reschedule` exigem um “sim” explícito. Só após a resposta bem sucedida da rota interna o atendente confirma a operação ao cliente. Se o resultado de uma escrita for incerto, o atendimento passa para a equipe.
+1. O atendente responde à saudação e usa `get_establishment_catalog` e `search_knowledge_base` (RAG) para dúvidas sobre o estabelecimento, serviços, preços e FAQ (`knowledge_notes`).
+2. Para disponibilidade, resolve datas e dias da semana no fuso do estabelecimento e consulta `check_available_slots` ou `find_next_available_slots`.
+3. Os horários retornados são mostrados com número e hora local. A escolha é vinculada à lista devolvida pela tool e expira após cinco minutos. O nome do cliente é reutilizado do cadastro ou solicitado antes de `prepare_booking`.
+4. Para consultar, cancelar ou remarcar, `get_customer_appointments` lista apenas agendamentos futuros associados ao telefone recebido e verifica as políticas do estabelecimento. `prepare_cancellation` e `prepare_reschedule` preparam a operação com confirmação numérica.
+5. `book`, `cancel` e `reschedule` exigem um “sim” explícito via portão determinístico (`claim_pending_action`). Só após a resposta bem sucedida da rota interna o atendente confirma a operação ao cliente. Se o resultado de uma escrita for incerto, `handoff_to_human` passa o atendimento para a equipe.
 
 As tools ligam `tenantId` e telefone ao contexto validado pelo serviço; campos do modelo não podem substituir esses valores. O backend confere novamente disponibilidade, propriedade do agendamento e políticas do estabelecimento. A memória da conversa é limitada a sete dias. O teste local usa mocks e não envia mensagens reais.
 

@@ -14,11 +14,13 @@ type Settings = {
   average_ticket: number | null;
   welcome_message: string;
   handoff_message: string;
+  knowledge_notes: string;
 };
 
 const defaults: Settings = {
   enabled: false, assistant_name: "Atendente", conversation_style: "acolhedor", audience_notes: "", average_ticket: null,
   welcome_message: "Olá! Como posso ajudar com seu atendimento?", handoff_message: "Vou encaminhar você para o atendimento do estabelecimento.",
+  knowledge_notes: "",
 };
 
 export default function AtendenteIAPage() {
@@ -62,6 +64,7 @@ export default function AtendenteIAPage() {
           enabled: settings.enabled, assistantName: settings.assistant_name, conversationStyle: settings.conversation_style,
           audienceNotes: settings.audience_notes, averageTicket: settings.average_ticket,
           welcomeMessage: settings.welcome_message, handoffMessage: settings.handoff_message,
+          knowledgeNotes: settings.knowledge_notes,
         }),
       });
       const data = await response.json().catch(() => ({}));
@@ -119,6 +122,7 @@ export default function AtendenteIAPage() {
       <label className="space-y-1 text-sm font-medium sm:col-span-2">Público e forma de atendimento<textarea className="w-full rounded-lg border border-slate-300 px-3 py-2" rows={3} maxLength={500} value={settings.audience_notes} onChange={(event) => update("audience_notes", event.target.value)} placeholder="Ex.: atendimento acolhedor para clientes que preferem explicações objetivas." /></label>
       <label className="space-y-1 text-sm font-medium sm:col-span-2">Mensagem inicial<textarea className="w-full rounded-lg border border-slate-300 px-3 py-2" rows={2} maxLength={500} value={settings.welcome_message} onChange={(event) => update("welcome_message", event.target.value)} /></label>
       <label className="space-y-1 text-sm font-medium sm:col-span-2">Mensagem para encaminhamento humano<textarea className="w-full rounded-lg border border-slate-300 px-3 py-2" rows={2} maxLength={500} value={settings.handoff_message} onChange={(event) => update("handoff_message", event.target.value)} /></label>
+      <label className="space-y-1 text-sm font-medium sm:col-span-2">Base de conhecimento e FAQ do estabelecimento<textarea className="w-full rounded-lg border border-slate-300 px-3 py-2" rows={4} maxLength={4000} value={settings.knowledge_notes} onChange={(event) => update("knowledge_notes", event.target.value)} placeholder="Ex.: Aceitamos Pix, cartão de débito e crédito. Temos estacionamento gratuito na lateral. Tolerância de atraso de 10 minutos." /></label>
     </section>
     <aside className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
       <p>O atendente consulta nome, serviços, preços, profissionais, expediente, endereço e políticas cadastrados. As mensagens ficam armazenadas por até sete dias por número de telefone; até 12 trocas recentes entram no contexto de cada resposta. A memória não autentica clientes nem autoriza alterações em agendamentos.</p>

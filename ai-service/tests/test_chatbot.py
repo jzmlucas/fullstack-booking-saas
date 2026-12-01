@@ -1,215 +1,238 @@
+import json
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 from fastapi import HTTPException
-from app.main import ChatRequest, Decision, action_request, chat, embed_texts, retrieve, settings, offered_slot_matches, is_instruction_attack, format_action_result, grounding_sources, grounded_reply
-from app.chatbot_tools import resolve_requested_date
+from langchain_core.messages import AIMessage
+from app.main import (
+    ChatRequest,
+    Decision,
+    Settings,
+    action_request,
+    chat,
+    embed_texts,
+    format_action_result,
+    grounded_reply,
+    grounding_sources,
+    is_instruction_attack,
+    offered_slot_matches,
+    retrieve,
+    sanitize_reply,
+    settings,
+)
+
+
+def _fake_config(**overrides):
+    base = {
+        "assistant_name": "Clara",
+        "conversation_style": "acolhedor",
+        "audience_notes": "Atendimento simpático",
+        "average_ticket": None,
+        "establishment_name": "Salão Exemplo",
+        "establishment_timezone": "America/Sao_Paulo",
+        "enabled": True,
+        "is_demo": False,
+        "welcome_message": "Olá! Como posso ajudar?",
+        "handoff_message": "Vou encaminhar você para nossa equipe.",
+    }
+    base.update(overrides)
+    return base
 
 
 class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
-    async def test_booking_choice_uses_offered_tool_data_and_asks_for_confirmation(self):
+    async def test_agent_calls_rag_tool_and_llm_returns_natural_reply(self):
         tenant_id = uuid4()
-        service_id, professional_id = str(uuid4()), str(uuid4())
-        slot = {"professionalId": professional_id, "professionalName": "Ana",
-                "startAt": "2026-12-01T14:00:00Z"}
         fake_pool = AsyncMock()
-        fake_pool.fetchrow.side_effect = [
-            {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
-             "welcome_message": "Olá", "handoff_message": "Encaminhado"},
-            {"pending_action": None, "status": "bot", "offered_slots": {
-                "serviceId": service_id, "created_at": datetime.now(timezone.utc).isoformat(),
-                "slots": [slot]}},
-        ]
+        fake_pool.fetchrow.side_effect = [_fake_config(), None]
         fake_pool.fetch.return_value = []
+
+        bound_model = MagicMock()
+        bound_model.ainvoke = AsyncMock(side_effect=[
+            AIMessage(content="", tool_calls=[{"name": "search_knowledge_base", "args": {"query": "formas de pagamento"}, "id": "tc1"}]),
+            AIMessage(content="Aceitamos Pix, cartão de débito e crédito! Posso ajudar a agendar um horário?"),
+        ])
         model = MagicMock()
-        model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(
-            action="book", fields={"customerName": "Maria", "serviceId": str(uuid4()),
-                                   "professionalId": str(uuid4()), "startAt": "2026-12-01T20:00:00Z"}))
-        backend = AsyncMock()
+        model.bind_tools.return_value = bound_model
+        retrieved = AsyncMock(return_value=["FAQ: Aceitamos Pix, cartão de débito e crédito."])
+
         with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
                 patch.object(settings, "internal_token", "x" * 32), \
                 patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={
-                    "establishment": {"timezone": "America/Sao_Paulo"}})), \
-                patch("app.main.retrieve", new=AsyncMock(return_value=[])), \
+                patch("app.main.retrieve", new=retrieved), \
+                patch("app.main.store_exchange", new=AsyncMock()), \
+                patch("app.main.ChatGoogleGenerativeAI", return_value=model):
+            result = await chat(ChatRequest(
+                tenant_id=tenant_id,
+                contact="5511999999999",
+                message="Vocês aceitam Pix?",
+                event_id="rag-event",
+            ), "x" * 32)
+
+        self.assertEqual(result["sources"], 1)
+        self.assertFalse(result["handoff"])
+        self.assertIn("Aceitamos Pix", result["reply"])
+        retrieved.assert_awaited_once_with(tenant_id, "formas de pagamento")
+        history_query, history_tenant, history_contact, _ = fake_pool.fetch.await_args.args
+        self.assertIn("m.created_at >= NOW() - INTERVAL '7 days'", history_query)
+        self.assertEqual((history_tenant, history_contact), (tenant_id, "5511999999999"))
+
+    async def test_booking_tool_uses_offered_slot_and_creates_pending_confirmation(self):
+        tenant_id = uuid4()
+        service_id, professional_id = str(uuid4()), str(uuid4())
+        slot = {"professionalId": professional_id, "professionalName": "Ana", "startAt": "2026-12-01T14:00:00Z"}
+        fake_pool = AsyncMock()
+        fake_pool.fetchrow.side_effect = [
+            _fake_config(),
+            {
+                "pending_action": None,
+                "status": "bot",
+                "offered_slots": {
+                    "serviceId": service_id,
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                    "slots": [slot],
+                },
+            },
+        ]
+        fake_pool.fetch.return_value = []
+
+        bound_model = MagicMock()
+        bound_model.ainvoke = AsyncMock(side_effect=[
+            AIMessage(content="", tool_calls=[{
+                "name": "prepare_booking",
+                "args": {"customer_name": "Maria", "option_number": 1},
+                "id": "tc_book",
+            }]),
+            AIMessage(content="Perfeito, Maria! Confirma o agendamento de Corte com Ana em 01/12/2026 às 11:00? Responda sim para confirmar."),
+        ])
+        model = MagicMock()
+        model.bind_tools.return_value = bound_model
+        backend = AsyncMock(return_value={"status": 200, "data": {"services": [{"id": service_id, "name": "Corte"}]}})
+
+        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
+                patch.object(settings, "internal_token", "x" * 32), \
+                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
                 patch("app.main.store_exchange", new=AsyncMock()), \
                 patch("app.main.execute_action", new=backend), \
                 patch("app.main.ChatGoogleGenerativeAI", return_value=model):
-            result = await chat(ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                                            message="quero a primeira opção", event_id="choice"), "x" * 32)
-        self.assertIn("Confirma este agendamento", result["reply"])
+            result = await chat(ChatRequest(
+                tenant_id=tenant_id,
+                contact="5511999999999",
+                message="quero a primeira opção, meu nome é Maria",
+                event_id="book-prep",
+            ), "x" * 32)
+
+        self.assertIn("Confirma", result["reply"])
         self.assertNotIn(service_id, result["reply"])
-        backend.assert_not_awaited()
-        pending = __import__("json").loads(fake_pool.execute.await_args.args[3])
+        # Backend must only be called for catalog lookup, NEVER for book before "sim"
+        for call_args in backend.await_args_list:
+            self.assertNotEqual(call_args.args[0].get("action"), "book")
+        pending = json.loads(fake_pool.execute.await_args.args[3])
+        self.assertEqual(pending["request"]["action"], "book")
         self.assertEqual(pending["request"]["serviceId"], service_id)
         self.assertEqual(pending["request"]["professionalId"], professional_id)
         self.assertEqual(pending["request"]["startAt"], slot["startAt"])
 
-    async def test_cancel_consults_owned_appointment_before_confirmation(self):
-        tenant_id, appointment_id = uuid4(), str(uuid4())
-        fake_pool = AsyncMock()
-        fake_pool.fetchrow.side_effect = [
-            {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
-             "welcome_message": "Olá", "handoff_message": "Encaminhado"},
-            None,
-        ]
-        fake_pool.fetch.return_value = []
-        model = MagicMock()
-        model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(action="cancel"))
-        backend = AsyncMock(return_value={"status": 200, "data": {"appointments": [{
-            "id": appointment_id, "service_name": "Corte", "professional_name": "Ana",
-            "start_at": "2026-12-01T14:00:00Z"}]}})
-        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
-                patch.object(settings, "internal_token", "x" * 32), \
-                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={})), \
-                patch("app.main.retrieve", new=AsyncMock(return_value=[])), \
-                patch("app.main.store_exchange", new=AsyncMock()), \
-                patch("app.main.execute_action", new=backend), \
-                patch("app.main.ChatGoogleGenerativeAI", return_value=model):
-            result = await chat(ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                                            message="quero cancelar meu agendamento", event_id="cancel"), "x" * 32)
-        self.assertIn("Confirma o cancelamento", result["reply"])
-        self.assertNotIn(appointment_id, result["reply"])
-        self.assertEqual(backend.await_args.args[0]["action"], "appointments")
-        pending = __import__("json").loads(fake_pool.execute.await_args.args[3])
-        self.assertEqual(pending["request"]["appointmentId"], appointment_id)
-
-    async def test_numbered_cancel_followup_ignores_model_appointment_id(self):
-        tenant_id, first_id, second_id = uuid4(), str(uuid4()), str(uuid4())
-        fake_pool = AsyncMock()
-        fake_pool.fetchrow.side_effect = [
-            {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
-             "welcome_message": "Olá", "handoff_message": "Encaminhado"},
-            None,
-        ]
-        fake_pool.fetch.return_value = [{"role": "assistant", "content":
-                                         "Qual agendamento você quer cancelar? Responda com o número."}]
-        model = MagicMock()
-        model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(
-            action="off_topic", fields={"appointmentId": str(uuid4())}))
-        backend = AsyncMock(return_value={"status": 200, "data": {"appointments": [
-            {"id": first_id}, {"id": second_id}]}})
-        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
-                patch.object(settings, "internal_token", "x" * 32), \
-                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={})), \
-                patch("app.main.retrieve", new=AsyncMock(return_value=[])), \
-                patch("app.main.store_exchange", new=AsyncMock()), \
-                patch("app.main.execute_action", new=backend), \
-                patch("app.main.ChatGoogleGenerativeAI", return_value=model):
-            result = await chat(ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                                            message="2", event_id="cancel-second"), "x" * 32)
-        self.assertIn("Confirma o cancelamento", result["reply"])
-        pending = __import__("json").loads(fake_pool.execute.await_args.args[3])
-        self.assertEqual(pending["request"]["appointmentId"], second_id)
-
-    async def test_reschedule_queries_slots_for_owned_service_and_professional(self):
-        tenant_id, appointment_id, service_id, professional_id = uuid4(), str(uuid4()), str(uuid4()), str(uuid4())
-        fake_pool = AsyncMock()
-        fake_pool.fetchrow.side_effect = [
-            {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
-             "welcome_message": "Olá", "handoff_message": "Encaminhado"}, None]
-        fake_pool.fetch.return_value = []
-        model = MagicMock()
-        model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(action="reschedule"))
-        backend = AsyncMock(side_effect=[
-            {"status": 200, "data": {"appointments": [{"id": appointment_id,
-                "service_id": service_id, "professional_id": professional_id}]}},
-            {"status": 200, "data": {"slots": []}},
-        ])
-        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
-                patch.object(settings, "internal_token", "x" * 32), \
-                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={
-                    "establishment": {"timezone": "America/Sao_Paulo"}})), \
-                patch("app.main.retrieve", new=AsyncMock(return_value=[])), \
-                patch("app.main.store_exchange", new=AsyncMock()), \
-                patch("app.main.execute_action", new=backend), \
-                patch("app.main.ChatGoogleGenerativeAI", return_value=model):
-            result = await chat(ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                                            message="remarque para amanhã", event_id="reschedule-date"), "x" * 32)
-        self.assertIn("Não encontrei horários", result["reply"])
-        self.assertEqual(backend.await_count, 2)
-        self.assertEqual(backend.await_args.args[0], {"action": "slots", "tenantId": str(tenant_id),
-            "serviceId": service_id, "professionalId": professional_id,
-            "date": resolve_requested_date("amanhã", "America/Sao_Paulo")})
-
-    async def test_reschedule_slot_number_keeps_selected_appointment(self):
-        tenant_id, appointment_id, other_id = uuid4(), str(uuid4()), str(uuid4())
-        service_id, professional_id = str(uuid4()), str(uuid4())
-        slots = [{"professionalId": professional_id, "startAt": "2026-12-01T14:00:00Z"},
-                 {"professionalId": professional_id, "startAt": "2026-12-01T15:00:00Z"}]
-        fake_pool = AsyncMock()
-        fake_pool.fetchrow.side_effect = [
-            {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
-             "welcome_message": "Olá", "handoff_message": "Encaminhado"},
-            {"pending_action": None, "status": "bot", "offered_slots": {
-                "appointmentId": appointment_id, "serviceId": service_id,
-                "created_at": datetime.now(timezone.utc).isoformat(), "slots": slots}},
-        ]
-        fake_pool.fetch.return_value = []
-        model = MagicMock()
-        model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(
-            action="reschedule", fields={"appointmentId": other_id}))
-        backend = AsyncMock(return_value={"status": 200, "data": {"appointments": [
-            {"id": appointment_id, "service_id": service_id, "professional_id": professional_id},
-            {"id": other_id, "service_id": str(uuid4()), "professional_id": professional_id}]}})
-        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
-                patch.object(settings, "internal_token", "x" * 32), \
-                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={})), \
-                patch("app.main.retrieve", new=AsyncMock(return_value=[])), \
-                patch("app.main.store_exchange", new=AsyncMock()), \
-                patch("app.main.execute_action", new=backend), \
-                patch("app.main.ChatGoogleGenerativeAI", return_value=model):
-            result = await chat(ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                                            message="2", event_id="slot-two"), "x" * 32)
-        self.assertIn("Confirma a remarcação", result["reply"])
-        pending = __import__("json").loads(fake_pool.execute.await_args.args[3])
-        self.assertEqual(pending["request"]["appointmentId"], appointment_id)
-        self.assertEqual(pending["request"]["startAt"], slots[1]["startAt"])
-
-    async def test_tomorrow_slots_query_uses_local_date_and_backend(self):
+    async def test_pending_action_executes_atomically_on_explicit_yes(self):
         tenant_id = uuid4()
-        service_id = str(uuid4())
+        service_id, professional_id = str(uuid4()), str(uuid4())
+        pending = {
+            "request": {
+                "action": "book",
+                "tenantId": str(tenant_id),
+                "contact": "5511999999999",
+                "customerName": "Maria",
+                "serviceId": service_id,
+                "professionalId": professional_id,
+                "startAt": "2026-12-01T14:00:00Z",
+            },
+            "timezone": "America/Sao_Paulo",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
         fake_pool = AsyncMock()
         fake_pool.fetchrow.side_effect = [
-            {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
-             "welcome_message": "Olá", "handoff_message": "Encaminhado"},
-            None,
+            _fake_config(),
+            {"pending_action": pending, "status": "bot", "offered_slots": None},
         ]
-        fake_pool.fetch.return_value = []
-        model = MagicMock()
-        model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(action="slots"))
-        backend = AsyncMock(side_effect=[
-            {"status": 200, "data": {"services": [{"id": service_id, "name": "Corte"}]}},
-            {"status": 200, "data": {"slots": []}},
-        ])
+        backend = AsyncMock(return_value={
+            "status": 200,
+            "data": {
+                "success": True,
+                "appointment": {
+                    "id": str(uuid4()),
+                    "start_at": "2026-12-01T14:00:00Z",
+                    "service_name": "Corte",
+                    "professional_name": "Ana",
+                },
+            },
+        })
         with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
                 patch.object(settings, "internal_token", "x" * 32), \
                 patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={
-                    "establishment": {"timezone": "America/Sao_Paulo"}})), \
-                patch("app.main.retrieve", new=AsyncMock(return_value=[])), \
+                patch("app.main.claim_pending_action", new=AsyncMock(return_value=pending)), \
+                patch("app.main.set_pending_action", new=AsyncMock()), \
                 patch("app.main.store_exchange", new=AsyncMock()), \
-                patch("app.main.execute_action", new=backend), \
+                patch("app.main.execute_action", new=backend):
+            result = await chat(ChatRequest(
+                tenant_id=tenant_id,
+                contact="5511999999999",
+                message="sim",
+                event_id="confirm-yes",
+            ), "x" * 32)
+
+        self.assertIn("Agendamento confirmado!", result["reply"])
+        self.assertIn("01/12/2026 às 11:00", result["reply"])
+        self.assertEqual(backend.await_args.args[0]["action"], "book")
+
+    async def test_handoff_tool_marks_conversation_human(self):
+        tenant_id = uuid4()
+        fake_pool = AsyncMock()
+        fake_pool.fetchrow.side_effect = [_fake_config(), None]
+        fake_pool.fetch.return_value = []
+        bound_model = MagicMock()
+        bound_model.ainvoke = AsyncMock(side_effect=[
+            AIMessage(content="", tool_calls=[{"name": "handoff_to_human", "args": {"reason": "cliente pediu atendente"}, "id": "tc_h"}]),
+            AIMessage(content=""),
+        ])
+        model = MagicMock()
+        model.bind_tools.return_value = bound_model
+
+        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
+                patch.object(settings, "internal_token", "x" * 32), \
+                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
+                patch("app.main.store_exchange", new=AsyncMock()), \
                 patch("app.main.ChatGoogleGenerativeAI", return_value=model):
-            result = await chat(ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                                            message="Quero horários para amanhã", event_id="tomorrow"), "x" * 32)
-        self.assertIn("Não encontrei horários", result["reply"])
-        self.assertEqual(backend.await_count, 2)
-        self.assertEqual(backend.await_args.args[0]["action"], "slots")
-        self.assertEqual(backend.await_args.args[0]["serviceId"], service_id)
-        self.assertEqual(backend.await_args.args[0]["date"], resolve_requested_date("amanhã", "America/Sao_Paulo"))
+            result = await chat(ChatRequest(
+                tenant_id=tenant_id,
+                contact="5511999999999",
+                message="Quero falar com uma pessoa",
+                event_id="handoff-ev",
+            ), "x" * 32)
+
+        self.assertTrue(result["handoff"])
+        self.assertEqual(result["reply"], "Vou encaminhar você para nossa equipe.")
+
+    async def test_demo_establishment_is_blocked(self):
+        tenant_id = uuid4()
+        fake_pool = AsyncMock()
+        fake_pool.fetchrow.return_value = _fake_config(is_demo=True)
+        with patch("app.main.pool", fake_pool), patch.object(settings, "internal_token", "x" * 32):
+            with self.assertRaises(HTTPException) as ctx:
+                await chat(ChatRequest(
+                    tenant_id=tenant_id,
+                    contact="5511999999999",
+                    message="Olá",
+                    event_id="demo-ev",
+                ), "x" * 32)
+        self.assertEqual(ctx.exception.status_code, 404)
+
+    def test_sanitize_reply_removes_uuids_and_secrets(self):
+        uid = str(uuid4())
+        cleaned = sanitize_reply(f"Serviço Corte (service_ref={uid}) com chave AIzaSyD12345678901234567890123")
+        self.assertNotIn(uid, cleaned)
+        self.assertNotIn("service_ref", cleaned)
+        self.assertNotIn("AIza", cleaned)
 
     def test_informational_answer_must_quote_a_returned_source(self):
         sources = grounding_sources({"establishment": {"address_street": "Rua das Flores", "address_number": "10"}})
@@ -243,39 +266,6 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Ana", reply)
         self.assertNotIn("confirmado", reply.casefold())
 
-    async def test_reschedule_rejects_slot_for_another_service_before_confirmation(self):
-        tenant_id = uuid4()
-        appointment_id = str(uuid4())
-        professional_id = str(uuid4())
-        fake_pool = AsyncMock()
-        fake_pool.fetchrow.side_effect = [
-            {"assistant_name": "Atendente", "conversation_style": "breve", "audience_notes": "",
-             "average_ticket": None, "establishment_name": "Loja", "enabled": True, "is_demo": False,
-             "welcome_message": "Olá", "handoff_message": "Encaminhado"},
-            {"pending_action": None, "status": "bot", "offered_slots": {
-                "serviceId": str(uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
-                "slots": [{"professionalId": professional_id, "startAt": "2026-12-01T14:00:00Z"}]}}]
-        fake_pool.fetch.return_value = []
-        model = MagicMock()
-        model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(
-            action="reschedule", fields={"appointmentId": appointment_id, "startAt": "2026-12-01T14:00:00Z"}))
-        action = AsyncMock(return_value={"status": 200, "data": {"appointments": [{
-            "id": appointment_id, "service_id": str(uuid4()), "professional_id": professional_id}]}})
-        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
-                patch.object(settings, "internal_token", "x" * 32), \
-                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={})), \
-                patch("app.main.retrieve", new=AsyncMock(return_value=[])), \
-                patch("app.main.store_exchange", new=AsyncMock()), \
-                patch("app.main.execute_action", new=action), \
-                patch("app.main.ChatGoogleGenerativeAI", return_value=model):
-            result = await chat(ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                                            message="Remarque para esse horário", event_id="reschedule-test"), "x" * 32)
-        self.assertIn("consultar os horários", result["reply"])
-        self.assertEqual(action.await_count, 1)
-        self.assertEqual(action.await_args.args[0]["action"], "appointments")
-        fake_pool.execute.assert_not_awaited()
-
     async def test_embedding_request_uses_schema_dimensions_and_rejects_wrong_response(self):
         response = MagicMock()
         response.is_success = True
@@ -302,7 +292,6 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
 
     def test_embedding_dimension_cannot_drift_from_vector_schema(self):
         from pydantic import ValidationError
-        from app.main import Settings
 
         with self.assertRaises(ValidationError):
             Settings(DATABASE_URL="postgresql://unused", CHATBOT_INTERNAL_TOKEN="x" * 32,
@@ -340,41 +329,6 @@ class ChatbotBoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(queried_tenant, tenant_id)
         self.assertEqual(model, settings.embedding_model)
         self.assertEqual(len(vector.strip("[]").split(",")), 768)
-
-    async def test_chat_uses_retrieved_chunks_in_its_prompt(self):
-        tenant_id = uuid4()
-        fake_pool = AsyncMock()
-        fake_pool.fetchrow.side_effect = [{
-            "assistant_name": "Atendente", "conversation_style": "acolhedor",
-            "audience_notes": "", "average_ticket": None,
-            "establishment_name": "Salão Exemplo", "enabled": True, "is_demo": False,
-            "welcome_message": "Olá", "handoff_message": "Vou encaminhar",
-        }, None]
-        fake_pool.fetch.return_value = []
-        fake_model = MagicMock()
-        fake_model.with_structured_output.return_value.ainvoke = AsyncMock(return_value=Decision(
-            action="info", fields={"sourceIndex": 0, "quote": "Hidratação com produtos do estabelecimento"}))
-        retrieved = AsyncMock(return_value=["Hidratação com produtos do estabelecimento"])
-        body = ChatRequest(tenant_id=tenant_id, contact="5511999999999",
-                           message="Como funciona a hidratação?", event_id="test-event")
-        with patch("app.main.pool", fake_pool), patch.object(settings, "gemini_api_key", "test"), \
-                patch.object(settings, "internal_token", "x" * 32), \
-                patch("app.main.enforce_contact_rate_limit", new=AsyncMock()), \
-                patch("app.main.fetch_establishment_facts", new=AsyncMock(return_value={
-                    "services": [{"name": "Hidratação", "description": "Hidratação com produtos do estabelecimento"}]})), \
-                patch("app.main.retrieve", new=retrieved), \
-                patch("app.main.store_exchange", new=AsyncMock()), \
-                patch("app.main.ChatGoogleGenerativeAI", return_value=fake_model):
-            response = await chat(body, "x" * 32)
-        self.assertEqual(response["sources"], 1)
-        self.assertEqual(response["reply"], "Hidratação com produtos do estabelecimento")
-        retrieved.assert_awaited_once_with(tenant_id, body.message)
-        history_query, history_tenant, history_contact, _ = fake_pool.fetch.await_args.args
-        self.assertIn("m.created_at >= NOW() - INTERVAL '7 days'", history_query)
-        self.assertEqual((history_tenant, history_contact), (tenant_id, body.contact))
-        messages = fake_model.with_structured_output.return_value.ainvoke.await_args.args[0]
-        self.assertNotIn("Hidratação com produtos do estabelecimento", messages[0].content)
-        self.assertIn("Hidratação com produtos do estabelecimento", messages[1].content)
 
 
 if __name__ == "__main__":

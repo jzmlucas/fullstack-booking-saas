@@ -16,6 +16,7 @@ const Schema = z.object({
   averageTicket: z.coerce.number().int().min(0).max(1000000).nullable(),
   welcomeMessage: z.string().trim().min(1).max(500),
   handoffMessage: z.string().trim().min(1).max(500),
+  knowledgeNotes: z.string().trim().max(4000).default(""),
   // Accept the previous client field during rollout; retention is fixed server-side.
   memoryRetentionDays: z.coerce.number().int().min(1).max(180).optional(),
 }).strict();
@@ -35,14 +36,14 @@ async function authorize(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const result = await authorize(request);
   if ("error" in result) return result.error;
-  const { rows } = await pool!.query(`SELECT enabled,"assistant_name","conversation_style","audience_notes","average_ticket","welcome_message","handoff_message","memory_retention_days",updated_at,knowledge_synced_at FROM chatbot_settings WHERE tenant_id=$1`, [result.auth.user.tenantId]);
+  const { rows } = await pool!.query(`SELECT enabled,"assistant_name","conversation_style","audience_notes","average_ticket","welcome_message","handoff_message","knowledge_notes","memory_retention_days",updated_at,knowledge_synced_at FROM chatbot_settings WHERE tenant_id=$1`, [result.auth.user.tenantId]);
   const settings = rows[0];
   const knowledgeStatus = !settings?.enabled ? "disabled"
     : settings.knowledge_synced_at && new Date(settings.knowledge_synced_at).getTime() >= new Date(settings.updated_at).getTime()
       ? "ready" : "pending";
   return NextResponse.json({ knowledgeStatus, settings: settings ? { ...settings, memory_retention_days: 7 } : {
     enabled: false, assistant_name: "Atendente", conversation_style: "acolhedor", audience_notes: "", average_ticket: null,
-    welcome_message: "Olá! Como posso ajudar com seu atendimento?", handoff_message: "Vou encaminhar você para o atendimento do estabelecimento.", memory_retention_days: 7,
+    welcome_message: "Olá! Como posso ajudar com seu atendimento?", handoff_message: "Vou encaminhar você para o atendimento do estabelecimento.", knowledge_notes: "", memory_retention_days: 7,
   } });
 }
 
@@ -57,7 +58,7 @@ export async function PUT(request: NextRequest) {
     if (!process.env.GEMINI_API_KEY) return NextResponse.json({ error: "O provedor de IA não está configurado. Defina GEMINI_API_KEY no .env.local e reinicie com docker compose --env-file .env.local up -d --build." }, { status: 503 });
     if ((process.env.CHATBOT_INTERNAL_TOKEN || "").length < 32) return NextResponse.json({ error: "O serviço do atendente de IA não está configurado corretamente. Defina CHATBOT_INTERNAL_TOKEN com pelo menos 32 caracteres no .env.local e reinicie com docker compose --env-file .env.local up -d --build." }, { status: 503 });
     try {
-      await syncChatbotKnowledge(result.auth.user.tenantId);
+      await syncChatbotKnowledge(result.auth.user.tenantId, parsed.data.knowledgeNotes);
     } catch (error) {
       console.error("[chatbot activation] knowledge sync failed", error instanceof Error ? error.message : "unknown error");
       return NextResponse.json({ error: "Não foi possível preparar as informações do atendente. Confira o serviço de IA e tente ativar novamente." }, { status: 503 });
@@ -66,12 +67,12 @@ export async function PUT(request: NextRequest) {
   const d = parsed.data;
   const client = await pool!.connect();
   try {
-    await client.query(`INSERT INTO chatbot_settings(tenant_id,enabled,assistant_name,conversation_style,audience_notes,average_ticket,welcome_message,handoff_message,memory_retention_days,updated_at)
-      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,NOW())
+    await client.query(`INSERT INTO chatbot_settings(tenant_id,enabled,assistant_name,conversation_style,audience_notes,average_ticket,welcome_message,handoff_message,knowledge_notes,memory_retention_days,updated_at)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NOW())
       ON CONFLICT(tenant_id) DO UPDATE SET enabled=EXCLUDED.enabled,assistant_name=EXCLUDED.assistant_name,
         conversation_style=EXCLUDED.conversation_style,audience_notes=EXCLUDED.audience_notes,average_ticket=EXCLUDED.average_ticket,
-        welcome_message=EXCLUDED.welcome_message,handoff_message=EXCLUDED.handoff_message,memory_retention_days=EXCLUDED.memory_retention_days,updated_at=NOW()`,
-      [result.auth.user.tenantId,d.enabled,d.assistantName,d.conversationStyle,d.audienceNotes,d.averageTicket,d.welcomeMessage,d.handoffMessage,7]);
+        welcome_message=EXCLUDED.welcome_message,handoff_message=EXCLUDED.handoff_message,knowledge_notes=EXCLUDED.knowledge_notes,memory_retention_days=EXCLUDED.memory_retention_days,updated_at=NOW()`,
+      [result.auth.user.tenantId,d.enabled,d.assistantName,d.conversationStyle,d.audienceNotes,d.averageTicket,d.welcomeMessage,d.handoffMessage,d.knowledgeNotes,7]);
     if (d.enabled) await pool!.query(`UPDATE chatbot_settings SET knowledge_synced_at=NOW(),knowledge_attempted_at=NOW() WHERE tenant_id=$1`, [result.auth.user.tenantId]);
     return NextResponse.json({ success: true, message: d.enabled ? "Atendente ativado e pronto para responder." : "Configurações do atendente salvas.", knowledgeStatus: d.enabled ? "ready" : "disabled" });
   } catch (error) {
